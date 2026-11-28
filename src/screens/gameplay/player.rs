@@ -200,7 +200,7 @@ fn record_player_state(
 // ==== Helpers ================================================================
 
 /// Returns a body the size of a person that walks with physics: a capsule that falls, is
-/// pushed and pushes, and never tips over. The player's, and a split screen's other players'.
+/// pushed and pushes, and never tips over.
 fn capsule_body(
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,

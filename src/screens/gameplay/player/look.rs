@@ -142,7 +142,7 @@ fn is_cursor_locked(pause: Option<Pause>, modal_open: bool, turning: bool) -> bo
 
 /// Turns a view by `delta_px` pixels of mouse: across turns the `body`, so walking follows
 /// where it faces, and up and down tilts only its `camera`, held inside the limit. The look of
-/// every body that looks around, the player's and a split screen's other players'.
+/// every body that looks around.
 pub(super) fn turn_view(body: &mut Transform, camera: &mut Transform, delta_px: Vec2) {
     body.rotate_y(-delta_px.x * LOOK_RAD_PER_PX);
     camera.rotation = Quat::from_rotation_x(next_pitch(
