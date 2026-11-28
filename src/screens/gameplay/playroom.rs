@@ -114,8 +114,7 @@ pub(super) fn plugin(app: &mut App) {
 /// A view of the playroom: spawning it brings the camera kit, the exposure, sky light, bloom
 /// and ambient occlusion the level is lit for, so every camera that shows the level, whatever
 /// moves it, looks the same and keeps the UI cameras matched to it. The player's own camera is
-/// a `PlayroomCamera`; a view alone is one more on the level, as a split screen's other
-/// players' (`player/split_screen.rs` on `3d/player`).
+/// a `PlayroomCamera`; a view alone is any other camera on the level, lit the same.
 #[derive(Component, Default)]
 #[require(
     Camera3d,
@@ -159,8 +158,8 @@ pub(super) fn plugin(app: &mut App) {
 )]
 pub(crate) struct PlayroomView;
 
-/// The camera the game is seen through: the one camera, or in a split screen the first
-/// player's. What follows the player, looks around or reads where the view is asks for this.
+/// The camera the game is seen through: the player's, the one the game follows. What follows
+/// the player, looks around or reads where the view is asks for this.
 #[derive(Component)]
 #[require(PlayroomView)]
 pub(crate) struct PlayroomCamera;
