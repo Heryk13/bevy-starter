@@ -26,10 +26,12 @@ const GUEST_SPAWN_OFFSET_M: f32 = 1.2;
 /// A split screen: while the game runs, Select on a gamepad brings in one more player on this
 /// PC, up to `MAX_LOCAL_PLAYERS`, and Select again on it takes that player out. Each one has a
 /// body like the first player's, walks and looks around with its gamepad's sticks, and sees
-/// through a view of its own, the window cut top and bottom (`views_of`). The others
-/// are not saved, nor sent to a shared game: they are the first player's guests, gone as
-/// gameplay ends. A game without a split screen deletes this file and every line marked
-/// `// split screen`.
+/// through a view of its own, the window cut top and bottom (`views_of`). The others are not
+/// saved: they are the first player's guests, gone as gameplay ends.
+// multiplayer: begin
+/// Nor are they sent to a shared game.
+// multiplayer: end
+/// A game without a split screen deletes this file and everything marked `split screen`.
 pub(super) fn plugin(app: &mut App) {
     app.add_systems(
         Update,

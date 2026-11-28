@@ -154,7 +154,7 @@ src/
         camera_switch.rs  F5: the next camera, at once, kept in the save <!-- camera: switch -->
         first_person.rs  the camera at eye height <!-- camera: first-person -->
         look.rs       every camera's: the camera on the body, the mouse look, the cursor lock
-        others.rs     the other players, in a game played together: capsules, the ring
+        others.rs     the other players, in a game played together: capsules, the ring <!-- multiplayer -->
         split_screen.rs  a second player on this PC: Select on a gamepad, the window cut in two <!-- split screen -->
         third_person.rs  the camera over the shoulder, V to swap it, pulled in by walls <!-- camera: third-person -->
       playroom.rs   the test level, its colliders, sun and sky, and the kit its cameras carry
