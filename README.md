@@ -24,11 +24,13 @@ A starter template for building games with [Rust](https://www.rust-lang.org/) an
   older one from the pause menu, and load or delete any of them from the menu or the pause
   menu, newest first, in a scrolling list, each beside a picture of the moment it was saved
 - Autosave after every 5 minutes of unsaved play, each one kept as its own file
+<!-- multiplayer: begin -->
 - Multiplayer over a LAN or Radmin VPN, up to 10 players: the host opens the game from the
   pause menu (Open to LAN), the others find it from the main menu (Find Server) or type its
   address; each sees the others walk, the props are built together through the host, Esc
   never freezes a shared game, and a joiner keeps its own character for each world it joined;
   a release build plays only with its own version, while dev builds play with any dev build
+<!-- multiplayer: end -->
 - A glass look in one palette: panels that rise in over a blur of everything behind them,
   other panels included, with a lit rim; capsule buttons that ease to white under the pointer,
   switches and a segmented control in Settings, a menu of plain words on a bar of light, and
@@ -47,9 +49,10 @@ A starter template for building games with [Rust](https://www.rust-lang.org/) an
   running, a click on a folder opening it; a click on a thumbnail toggles it, and while it is
   on each click in the world places one; a right click on one favourites, renames or deletes
   it, its file into the Trash with every prop placed from it, on a folder renames or deletes
-  it, and on the empty space makes a folder, all of it shared in a multiplayer game; a click
-  on a placed prop picks it up to move it, R turns it, the wheel scales it, Delete removes it,
-  and the props are kept in each save, a new game starting from the default map,
+  it, and on the empty space makes a folder;
+  all of it shared in a multiplayer game; <!-- multiplayer -->
+  a click on a placed prop picks it up to move it, R turns it, the wheel scales it, Delete
+  removes it, and the props are kept in each save, a new game starting from the default map,
   `assets/map.ron`, which Save as Default Map writes from the game being edited; on
   `3d/player` a right click picks fixed, physics or no collision, or deletes the prop, on
   `2d/player` in front of the player or behind) and the

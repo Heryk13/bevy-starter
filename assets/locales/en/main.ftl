@@ -6,7 +6,9 @@
 menu-new-game = New Game
 menu-continue = Continue
 menu-load-game = Load Game
+# multiplayer: begin
 menu-find-server = Find Server
+# multiplayer: end
 menu-settings = Settings
 menu-credits = Credits
 menu-quit = Quit
@@ -18,8 +20,10 @@ pause-resume = Resume
 pause-save = Save
 pause-load-game = Load Game
 pause-settings = Settings
+# multiplayer: begin
 pause-open-to-lan = Open to LAN
 pause-close-lan = Close LAN
+# multiplayer: end
 pause-quit-to-menu = Quit to Menu
 pause-quit-to-desktop = Quit to Desktop
 
@@ -27,19 +31,24 @@ pause-quit-to-desktop = Quit to Desktop
 
 dialog-yes = Yes
 dialog-no = No
+# multiplayer: begin
 dialog-ok = OK
+# multiplayer: end
 dialog-quit-without-saving = Quit without saving?
 dialog-overwrite-save = Overwrite this save?
 dialog-delete-save = Delete this save?
 dialog-reset-controls = Reset all controls to their defaults?
+# multiplayer: begin
 notice-could-not-join = Could not join that game.
 notice-host-ended = The host ended the game.
 notice-open-to-lan = Your game is open to LAN. Friends on your network can join it from Find Server.
+# multiplayer: end
 
 ## overlays
 
 overlay-close = Close
 
+# multiplayer: begin
 ## find server
 
 find-server-title = Find Server
@@ -47,6 +56,7 @@ find-server-refresh = Refresh
 find-server-empty = No games found on the network.
 find-server-by-ip = Join by IP
 find-server-join = Join
+# multiplayer: end
 credits-title = Credits
 credits-made-with = Made with Bevy
 settings-title = Settings

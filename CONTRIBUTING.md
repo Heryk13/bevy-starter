@@ -188,10 +188,74 @@ The character tells the kind of boundary:
 - Options a game combines freely, like the cameras, multiplayer and the split screen, are not
   branches: git cannot add up two sibling branches, since both change the same files. They live
   side by side in one branch, and `create-bevy-starter` deletes the ones a game does not keep
-  (see `docs/specs/create-bevy-starter-0-4/design.md`). For it to find them, each option is one
-  file (or a file and its folder), and every line outside it naming it ends with its marker
-  (`mod first_person; // camera: first-person`, `# multiplayer` in `Cargo.toml`); its spec
-  checks that deleting both leaves a game that builds.
+  (see `docs/specs/create-bevy-starter-0-4/design.md`, and its 0.5 spec,
+  `docs/specs/markers/design.md` in its own repository). Each option is one file (or a file and
+  its folder), and a game left without it has nothing else of it either: no code only it reads,
+  no comment or doc that names it. Markers say where the rest is.
+- The markers are `multiplayer`, `camera: first-person`, `camera: third-person`,
+  `camera: switch` and `split screen`, read in every `.rs`, `.toml`, `.md` and `.ftl` file but
+  `docs/specs/`, each line matched trimmed. A comment is written the way its file writes one,
+  chosen by the extension: `//` in Rust, `#` in TOML and Fluent, `<!-- … -->` in Markdown
+  (where `# multiplayer` is a heading, never a marker). Three kinds, here in Rust:
+
+  ```rust
+  mod split_screen; // split screen
+
+      // split screen: begin
+      // the first player's: a gamepad another local player took is that player's alone
+      gamepads: Query<'w, 's, &'static Gamepad, Without<GuestPad>>,
+      // split screen: end
+      // without split screen: gamepads: Query<'w, 's, &'static Gamepad>,
+  ```
+
+  | Kind | Option left out | Option kept |
+  | --- | --- | --- |
+  | line: ends with `// <marker>` | the line goes | stays (in Markdown, the marker is cut off it) |
+  | block: a line `// <marker>: begin`, a line `// <marker>: end` | both, and everything between, go | stays (in Markdown, the fences go) |
+  | without line: starts with `// without <marker>: ` | becomes what follows the `: `, at the comment's indentation | goes |
+
+  Blocks may sit inside blocks, of any marker, and every file's fences are checked together as
+  brackets: a `begin` with no `end`, an `end` with no `begin`, or two blocks that cross, and the
+  CLI refuses the template. A Markdown without line holding `-->` is refused too.
+- Where each kind fits, as `rustfmt` and GitHub leave them:
+  - a line that opens a block (`fn … {`, `match … {`) takes a block, never a line marker:
+    `rustfmt` moves a comment after a `{` to the next line;
+  - a `///` line takes a block, since a line marker on it becomes part of the doc: the sentence
+    about the option starts on a line of its own, and the block holds its lines;
+  - in Fluent, blocks only, on whole lines: a `#` after a value is part of the value. The three
+    locales get the same blocks, since `src/i18n.rs` checks that each has every key;
+  - in Markdown, a line marker goes at the end of a line, in a paragraph or after a table row's
+    last pipe, where GitHub shows nothing. A fence or a without line on its own line ends the
+    paragraph it sits in, so blocks go between paragraphs and list items, a paragraph is written
+    so that deleting its marked lines is enough (one clause per line where an option starts or
+    ends), and without lines are for code blocks and lists. Inside a code block a marker shows
+    as text: accepted in the template, and a game loses it, kept or not.
+- Outside this section and the README's `## Branches`, which the CLI removes first, a doc quotes
+  a marker only inside a line (in backticks, mid-sentence), never as a line of its own or at a
+  line's end: such a line would be read as a marker.
+- Reword before marking: a sentence that names an option only as an example is rewritten once,
+  so it is true in every game, with no marker. Markers are for what the option is or does: its
+  code, what only it reads, the docs that describe it. A marker costs every reader of the
+  template a line of noise, and a rewording costs nothing after it is written.
+- The CLI's `just check-combos` makes every game, and searches each one, `docs/roadmap/` aside,
+  for the words of every option it left out. Each word names its option and nothing else in the
+  template, so a new feature that names one is marked or reworded:
+
+  | Option | Words |
+  | --- | --- |
+  | `multiplayer` | `multiplayer`, `Multiplayer`, `lightyear`, `others.rs`, `find-server`, `Find Server`, `is_shared_game`, `LockedProps` |
+  | `camera: first-person` | `first_person`, `FirstPerson`, `first person` |
+  | `camera: third-person` | `third_person`, `ThirdPerson`, `third person`, `third-person`, `CameraRays`, `CAMERA_RAYS`, `swap-shoulder` |
+  | `camera: switch` | `camera_switch`, `CameraView`, `CAMERA_VIEWS`, `switch-camera` |
+  | `split screen` | `split_screen`, `split screen`, `GuestPad` |
+
+- Staying buildable by 0.4: `create-bevy-starter` 0.4 clones the same branches and reads only
+  line markers in `Cargo.toml` and `src/`, leaving blocks and without lines as plain comments.
+  Its games keep building as long as the lines that name an option's files keep their line
+  markers (`mod split_screen;`, the plugins, the `use` lines), every other marker on code is a
+  block, never a line marker, and every line a without line replaces is inside a block. A line
+  marker on a comment, and any marker in Markdown, is safe: 0.4 never reads Markdown, and a
+  comment gone builds.
 - `create-bevy-starter` renames the game where `docs/template.md` says to: `name` in
   `Cargo.toml`, `game` in `justfile`, `GAME_TITLE` in `src/main.rs`. It also removes the
   `## Branches` section of `README.md` and this one, empties `docs/specs/` and deletes
