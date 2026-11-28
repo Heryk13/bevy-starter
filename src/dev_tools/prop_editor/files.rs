@@ -18,10 +18,13 @@ use crate::screens::gameplay::map::{Prop, PropFile, prop_bundle, read_map, write
 /// The props folder changed from the editor: a folder made, a file or a folder renamed, one
 /// deleted. Every change goes through one `PropFileEdit`, the way the map's go through
 /// `MapEdit`: `apply_prop_file_edit` settles it into the `PropFileChange` it makes, which
-/// `apply_prop_file_change` makes on the disk and in the game; in a game joined, the edit goes
-/// to the host, which sends its change back. A rename carries every asset path that starts
-/// with the old name to the new one: the game's props, the default map's, the favourites and
-/// recents. A delete goes to the file explorer's Trash, and its props go with it.
+/// `apply_prop_file_change` makes on the disk and in the game.
+// multiplayer: begin
+/// In a game joined, the edit goes to the host, which sends its change back.
+// multiplayer: end
+/// A rename carries every asset path that starts with the old name to the new one: the game's
+/// props, the default map's, the favourites and recents. A delete goes to the file explorer's
+/// Trash, and its props go with it.
 pub(super) fn plugin(app: &mut App) {
     let apply_edits = apply_prop_file_edit.run_if(in_state(Screen::Gameplay));
     // a joined game sends its file edits to the host, which sends their changes back // multiplayer
@@ -41,8 +44,11 @@ pub(crate) enum PropFileEdit {
     Delete { path: String },
 }
 
-/// What a file edit made, its names settled: only the host names a new folder, as only it
-/// hands out prop ids. Every game makes it on its own disk.
+/// What a file edit made, its names settled.
+// multiplayer: begin
+/// Only the host names a new folder, as only it hands out prop ids, and every game makes it on
+/// its own disk.
+// multiplayer: end
 #[derive(Event, Serialize, Deserialize, Clone, PartialEq, Debug)]
 pub(crate) enum PropFileChange {
     FolderMade { path: String },
@@ -125,8 +131,10 @@ fn apply_prop_file_change(
             return;
         }
         PropFileChange::Renamed { from, to } => {
+            // multiplayer: begin
             // a joined game may lack it, a folder with nothing in it never sent: the paths
             // still change, so the props follow once the files come
+            // multiplayer: end
             let (old, new) = (props_dir().join(from), props_dir().join(to));
             if old.exists()
                 && let Err(err) = std::fs::rename(&old, &new)
@@ -223,7 +231,10 @@ fn renamed(file: &str, from: &str, to: &str) -> Option<String> {
 
 /// Tells whether `path` is a path inside the props folder and nothing else: plain names
 /// between its `/`, none of them empty, `.`, `..`, hidden, nor holding a drive, a `\` or a
-/// control character. A path a joined game sends is a door into the PC; this keeps it inside.
+/// control character.
+// multiplayer: begin
+/// A path a joined game sends is a door into the PC; this keeps it inside.
+// multiplayer: end
 pub(crate) fn is_safe_path(path: &str) -> bool {
     !path.is_empty()
         && path.split('/').all(|part| {

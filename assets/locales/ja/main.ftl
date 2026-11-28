@@ -6,7 +6,9 @@
 menu-new-game = はじめから
 menu-continue = つづきから
 menu-load-game = ロード
+# multiplayer: begin
 menu-find-server = サーバーを探す
+# multiplayer: end
 menu-settings = 設定
 menu-credits = クレジット
 menu-quit = 終了
@@ -18,8 +20,10 @@ pause-resume = 再開
 pause-save = セーブ
 pause-load-game = ロード
 pause-settings = 設定
+# multiplayer: begin
 pause-open-to-lan = LANに公開
 pause-close-lan = LANを閉じる
+# multiplayer: end
 pause-quit-to-menu = タイトルへ戻る
 pause-quit-to-desktop = ゲーム終了
 
@@ -27,19 +31,24 @@ pause-quit-to-desktop = ゲーム終了
 
 dialog-yes = はい
 dialog-no = いいえ
+# multiplayer: begin
 dialog-ok = OK
+# multiplayer: end
 dialog-quit-without-saving = セーブせずに終了しますか？
 dialog-overwrite-save = このデータに上書きしますか？
 dialog-delete-save = このデータを削除しますか？
 dialog-reset-controls = すべての操作をデフォルトに戻しますか？
+# multiplayer: begin
 notice-could-not-join = そのゲームに参加できませんでした。
 notice-host-ended = ホストがゲームを終了しました。
 notice-open-to-lan = ゲームをLANに公開しました。同じネットワークの友達は「サーバーを探す」から参加できます。
+# multiplayer: end
 
 ## overlays
 
 overlay-close = 閉じる
 
+# multiplayer: begin
 ## find server
 
 find-server-title = サーバーを探す
@@ -47,6 +56,7 @@ find-server-refresh = 更新
 find-server-empty = ネットワーク上にゲームが見つかりません。
 find-server-by-ip = IPで参加
 find-server-join = 参加
+# multiplayer: end
 credits-title = クレジット
 credits-made-with = Bevyで制作
 settings-title = 設定

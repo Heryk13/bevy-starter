@@ -16,8 +16,11 @@ pub(crate) mod edits;
 pub(crate) mod library;
 
 mod cell_menu;
+// multiplayer: begin
 // the props folder's edits, which multiplayer sends to the host
 pub(crate) mod files;
+// multiplayer: end
+// without multiplayer: mod files;
 mod window;
 
 use edits::{DELETE_PROP, Held, PropsSheet, TURN_PROP, put_back};

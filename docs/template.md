@@ -8,8 +8,8 @@ For setup and the day-to-day commands, see the [README](../README.md).
 [`create-bevy-starter`](https://github.com/Heryk13/create-bevy-starter) does step 0 and the
 three renames of step 1, empties `docs/specs/`, drops the Branches section of the README and
 of `CONTRIBUTING.md`, deletes `tools/`, the template's own scripts for its branch tree, deletes
-the cameras, split screen and multiplayer not chosen, and makes the first commit. The steps
-below are the manual path, and what is left after it.
+the options not chosen, and makes the first commit. The steps below are the manual path, and
+what is left after it.
 
 0. Start from the branch closest to the game: `main` for the bare template, or a variant
    such as `3d/base` or `2d/base` (see [Branches](https://github.com/Heryk13/bevy-starter#branches)).
@@ -118,6 +118,7 @@ src/
   fade.rs           the fade timing every screen shares
   i18n.rs           languages, translations and the UI font, shared
   input.rs          the game's actions and the keys they are bound to, shared
+<!-- multiplayer: begin -->
   multiplayer.rs    playing over the network: the protocol, `Network`, the poses
   multiplayer/
     find_server.rs  Find Server: the games heard, Refresh, join by IP
@@ -127,6 +128,7 @@ src/
     props.rs        the props of a shared world: edits, locks, the host's physics
     remote.rs       the other players' bodies, eased to their poses
     world.rs        the host's world for a joiner, and the joiner's character per world
+<!-- multiplayer: end -->
   overlays.rs       Overlay state and overlay plugins
   overlays/
     credits.rs      credits panel

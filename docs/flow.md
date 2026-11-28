@@ -50,8 +50,8 @@ overlay opened over it closes.
         +--[Save button]------> Overlay::SaveGame --+   (pause menu only; a save closes it too)
         |                                           |
         +--[Load Game button]-> Overlay::LoadGame --+   (menu and pause menu; a load closes it too)
-        |                                           |
-        +--[Find Server]------> Overlay::FindServer +   (menu only; a Join closes it too)
+        |                                           | <!-- multiplayer -->
+        +--[Find Server]------> Overlay::FindServer +   (menu only; a Join closes it too) <!-- multiplayer -->
 ```
 
 The overlay is drawn over whatever screen is below, and that screen keeps running: entering
@@ -62,6 +62,7 @@ Esc, in these flows, is also Start or B on a gamepad: both are the pause action'
 (`overlays.rs`). A gamepad moves through the buttons of the topmost layer only, so a dialog or
 an overlay keeps its focus over what is under it (`ui/navigation.rs`).
 
+<!-- multiplayer: begin -->
 **Multiplayer** (`src/multiplayer.rs` and its folder; every line outside them that names it ends
 with `// multiplayer`) keeps where this game stands on the network in `Network`: `Offline`,
 `Hosting`, `Joining`, `Joined`.
@@ -92,6 +93,7 @@ Load Game nor autosave. Every prop edit goes through the host (`MapEdit` asked, 
 physics prop for all, and in dev builds the props' files and folders go through the host both
 ways, a folder made, a name changed or a file deleted as a `PropFileEdit` asked and a
 `PropFileChange` made (`multiplayer/files.rs`).
+<!-- multiplayer: end -->
 
 ## The pause flow
 
