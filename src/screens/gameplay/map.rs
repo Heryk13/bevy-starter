@@ -57,8 +57,11 @@ pub(crate) struct PropRest {
     pub(crate) rotation: Quat,
 }
 
+// multiplayer: begin
 /// A placed prop's id, the same on every machine, where an `Entity` is not: what an edit
 /// names, so multiplayer can send it. Never reused.
+// multiplayer: end
+// without multiplayer: /// A placed prop's id: what an edit names. Never reused.
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub(crate) struct PropId(pub(crate) u32);
 

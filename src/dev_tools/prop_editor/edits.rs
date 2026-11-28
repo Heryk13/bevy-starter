@@ -1,6 +1,8 @@
 use bevy::input::mouse::{AccumulatedMouseScroll, MouseScrollUnit};
 use bevy::picking::hover::Hovered;
+// multiplayer: begin
 use bevy::platform::collections::HashSet;
+// multiplayer: end
 use bevy::prelude::*;
 use bevy::ui_widgets::Activate;
 use serde::{Deserialize, Serialize};
@@ -43,12 +45,14 @@ const PROP_TURN_STEP_RAD: f32 = PROP_TURN_STEP_DEG.to_radians();
 // ==== Plugin =================================================================
 
 /// What the editor does to props: every change goes through one `MapEdit`, applied to the
-/// world and to the game in progress in one place, so multiplayer can later send the same
-/// edit to the host first. A click on a thumbnail takes a new prop into the hand and each click
-/// in the world places one, until the thumbnail is pressed again; a click on
-/// a placed one picks it up, and another click puts it down; R turns the held prop, the wheel
-/// scales it, Delete removes it, Esc puts it back. Where the held prop goes, and which prop is
-/// under the mouse, are the genre's.
+/// world and to the game in progress in one place.
+// multiplayer: begin
+/// In a game joined, multiplayer sends the same edit to the host instead.
+// multiplayer: end
+/// A click on a thumbnail takes a new prop into the hand and each click in the world places
+/// one, until the thumbnail is pressed again; a click on a placed one picks it up, and another
+/// click puts it down; R turns the held prop, the wheel scales it, Delete removes it, Esc puts
+/// it back. Where the held prop goes, and which prop is under the mouse, are the genre's.
 pub(super) fn plugin(app: &mut App) {
     for (name, key, label) in [
         (TURN_PROP, TURN_PROP_KEY, TURN_PROP_LABEL),
@@ -66,7 +70,9 @@ pub(super) fn plugin(app: &mut App) {
         register_inner_key(app, name);
     }
     app.init_resource::<HoveredProp>();
+    // multiplayer: begin
     app.init_resource::<LockedProps>();
+    // multiplayer: end
     let apply_edits = apply_map_edit.run_if(in_state(Screen::Gameplay));
     // a joined game sends its edits to the host, which sends their changes back // multiplayer
     let apply_edits = apply_edits.run_if(not(is_joined)); // multiplayer
@@ -92,8 +98,11 @@ pub(super) fn plugin(app: &mut App) {
 // ==== Events =================================================================
 
 /// What a player asks of the map, the one way the editor changes it: `apply_map_edit` turns it
-/// into the `MapChange` it makes. It names props by `PropId`, never by `Entity`, so the same
-/// edit means the same on another machine; in a game joined, it goes to the host instead.
+/// into the `MapChange` it makes.
+// multiplayer: begin
+/// It names props by `PropId`, never by `Entity`, so the same edit means the same on another
+/// machine; in a game joined, it goes to the host instead.
+// multiplayer: end
 #[derive(Event, Serialize, Deserialize, Clone, PartialEq, Debug)]
 pub(crate) enum MapEdit {
     Place {
@@ -115,8 +124,11 @@ pub(crate) enum MapEdit {
 }
 
 /// What an edit made of the map, every id settled: a new prop with the id it took, a prop
-/// moved or given a mode, a prop gone. `apply_map_change` applies it; a host sends it to the
-/// games that joined, which apply it the same way, so only the host ever hands out an id.
+/// moved or given a mode, a prop gone. `apply_map_change` applies it.
+// multiplayer: begin
+/// A host sends it to the games that joined, which apply it the same way, so only the host
+/// ever hands out an id.
+// multiplayer: end
 #[derive(Event, Serialize, Deserialize, Clone, PartialEq, Debug)]
 pub(crate) enum MapChange {
     Placed(PlacedProp),
@@ -151,10 +163,12 @@ pub(crate) struct PropsSheet;
 #[derive(Resource, Default)]
 pub(crate) struct HoveredProp(pub(crate) Option<Entity>);
 
+// multiplayer: begin
 /// The props another player holds, which this one cannot pick up until they are put down.
 /// Always empty in a game played alone; multiplayer fills it.
 #[derive(Resource, Default)]
 pub(crate) struct LockedProps(pub(crate) HashSet<PropId>);
+// multiplayer: end
 
 // ==== Systems ================================================================
 
@@ -167,8 +181,10 @@ fn apply_map_edit(edit: On<MapEdit>, mut commands: Commands, session: Res<Sessio
 }
 
 /// Applies a change to the game in progress, then to the world: a new prop spawned, a prop
-/// moved or given a mode, or removed. Every edit comes here as its change, and so does every
-/// change a host sends to a game that joined it.
+/// moved or given a mode, or removed. Every edit comes here as its change.
+// multiplayer: begin
+/// So does every change a host sends to a game that joined it.
+// multiplayer: end
 fn apply_map_change(
     change: On<MapChange>,
     mut commands: Commands,
@@ -253,7 +269,9 @@ fn put_down_or_pick_up(
     sheets: Query<&Hovered, With<PropsSheet>>,
     held: Query<(Entity, &PropFile, &Transform, &PropMode, Option<&Prop>), With<Held>>,
     placed: Query<(&Transform, &Prop)>,
+    // multiplayer: begin
     locked: Res<LockedProps>,
+    // multiplayer: end
     hovered: Res<HoveredProp>,
     mut preferences: ResMut<PropPreferences>,
 ) {
@@ -281,10 +299,15 @@ fn put_down_or_pick_up(
         }
         return;
     }
+    // multiplayer: begin
     // a prop another player holds stays where it is until they put it down
+    // multiplayer: end
     if let Some(entity) = hovered.0
+        // without multiplayer: && let Ok((transform, _)) = placed.get(entity)
+        // multiplayer: begin
         && let Ok((transform, prop)) = placed.get(entity)
         && !locked.0.contains(&prop.0)
+    // multiplayer: end
     {
         commands.entity(entity).insert(Held {
             from: Some(*transform),
