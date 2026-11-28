@@ -72,7 +72,9 @@ action-move-forward = Mover para Frente
 action-move-back = Mover para Trás
 action-move-left = Mover para a Esquerda
 action-move-right = Mover para a Direita
+# camera: third-person: begin
 action-swap-shoulder = Trocar de Ombro
+# camera: third-person: end
 action-switch-camera = Trocar Câmera
 
 ## save and load

@@ -359,12 +359,14 @@ drawn over the sun. Physics is avian3d, whose `PhysicsPlugins` sit in `main.rs` 
 are built, `ColliderConstructorHierarchyReady` triggers `spawn_player` (`gameplay/player.rs`):
 a dynamic capsule with its rotation locked, where the `Session` left it, and adding its `Player`
 triggers `spawn_playroom_camera` (`player/look.rs`), the level's camera as the body's child at
-eye height. Each camera file puts its view on it as it spawns, `FirstPersonView`
-(`first_person.rs`: at the eyes) and `ThirdPersonView` (`third_person.rs`: behind and above a
-shoulder, V swapping it, pulled in short of a wall a ray from the eyes meets, though not of something narrow, a trunk
-or a post, which two more rays to either side pass), and
-`camera_switch.rs` keeps only the saved one's (`GameData::camera`); F5, a game key in release
-builds too, steps to the next in `CAMERA_VIEWS`, at once. `walk_player` turns the four walk actions (`MOVE_FORWARD`, `MOVE_BACK`, `MOVE_LEFT`,
+eye height, and each camera file puts its view on it as it spawns.
+`FirstPersonView` (`first_person.rs`) holds it at the eyes.
+`ThirdPersonView` (`third_person.rs`) holds it behind and above a shoulder, V swapping it, <!-- camera: third-person -->
+pulled in short of a wall a ray from the eyes meets, though not of something narrow, a trunk <!-- camera: third-person -->
+or a post, which two more rays to either side pass. <!-- camera: third-person -->
+`camera_switch.rs` keeps only the saved one's view (`GameData::camera`), and F5, a game key in
+release builds too, steps to the next in `CAMERA_VIEWS`, at once.
+`walk_player` turns the four walk actions (`MOVE_FORWARD`, `MOVE_BACK`, `MOVE_LEFT`,
 `MOVE_RIGHT`, which `player.rs` registers on W, S, A and D and the Controls page of Settings
 lets the player rebind) into the body's velocity across the ground,
 `look_around` turns the body for the yaw and tilts the camera for the pitch, and both run only in
@@ -400,9 +402,10 @@ inserts, and `unload_gameplay_assets` removes them again when gameplay ends. Esc
 **The 3D dev tools**, on `3d/player` and in dev builds only, reach the body and the camera
 through `Player`, `PlayroomCamera`, the walk actions and `walk_input`, all `pub(crate)`.
 F6 (`dev_tools/physics_debug.rs`, which adds avian's `PhysicsDebugPlugin`) steps through
-`PhysicsDebugView`: the outline of every collider, the capsule's included; then the third-person
-camera's three rays, which `third_person.rs` draws itself (green: free; red: a hit that counts;
-yellow: something narrow seen past); then nothing. While a view shows, its name sits in the status
+`PhysicsDebugView`: the outline of every collider, the capsule's included;
+then the third-person camera's three rays, which `third_person.rs` draws itself (green: free; <!-- camera: third-person -->
+red: a hit that counts; yellow: something narrow seen past); <!-- camera: third-person -->
+then nothing. While a view shows, its name sits in the status
 row (`dev_tools/status.rs`, top centre) beside the F6 keycap, as "Flying" sits there beside F7
 while the body flies. It starts off, and photo mode hides it,
 keeping which view it was. F7 (`dev_tools/fly.rs`) puts `Flying`, `GravityScale(0.0)` and

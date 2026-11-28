@@ -94,7 +94,8 @@ src/
     photo_mode.rs   F3: the game frozen, the dev windows hidden, a bar of its keys
     photo_mode/
       photo.rs      E: a PNG of the game alone in gallery/, a flash, a click, a notice
-    physics_debug.rs  F6: every collider's outline, then the third-person camera's rays
+    physics_debug.rs  F6: every collider's outline, then the third-person camera's rays <!-- camera: third-person -->
+    <!-- without camera: third-person: physics_debug.rs  F6: every collider's outline, on and off -->
     prop_editor.rs  F10: props from assets/props/ placed into the game and its save, its state
     prop_editor/
       cell_menu.rs  the right-click menus: favourite, rename, delete, new folder
@@ -155,7 +156,7 @@ src/
         look.rs       every camera's: the camera on the body, the mouse look, the cursor lock
         others.rs     the other players, in a game played together: capsules, the ring
         split_screen.rs  a second player on this PC: Select on a gamepad, the window cut in two
-        third_person.rs  the camera over the shoulder, V to swap it, pulled in by walls
+        third_person.rs  the camera over the shoulder, V to swap it, pulled in by walls <!-- camera: third-person -->
       playroom.rs   the test level, its colliders, sun and sky, and the kit its cameras carry
       playroom/
         lighting.rs   dark insides, lamps and the sky's light at openings, from the level's marks

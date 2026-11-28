@@ -16,15 +16,21 @@ const PHYSICS_DEBUG_KEY: KeyCode = KeyCode::F6;
 // ---- words: English, as every dev tool's, never read in a release build -----
 const PHYSICS_DEBUG_LABEL: &str = "Physics Debug";
 const COLLIDERS_WORDS: &str = "Colliders";
+// camera: third-person: begin
 const CAMERA_RAYS_WORDS: &str = "Camera Rays";
+// camera: third-person: end
 
 // ==== Plugin =================================================================
 
+// camera: third-person: begin
 /// The physics debug view on F6, stepping through two views and back to none: the outline of
 /// every collider, the player's capsule included, to check them against the level; then the
 /// rays a camera casts to find what stands between it and the player, which the camera that
-/// casts them draws itself. Off as the game starts, and hidden in photo mode, where it would
-/// land in the photo.
+/// casts them draws itself.
+// camera: third-person: end
+// without camera: third-person: /// The physics debug view on F6, on and off: the outline of every collider, the player's
+// without camera: third-person: /// capsule included, to check them against the level.
+/// Off as the game starts, and hidden in photo mode, where it would land in the photo.
 pub(super) fn plugin(app: &mut App) {
     register_action(
         app,
@@ -60,13 +66,20 @@ struct PhysicsDebugStatus;
 
 // ==== Resources ==============================================================
 
+// camera: third-person: begin
 /// What F6 shows now. A camera reads it to draw its own rays.
 #[derive(Resource, Clone, Copy, Default, PartialEq, Eq, Debug)]
 pub(crate) enum PhysicsDebugView {
+    // camera: third-person: end
+    // without camera: third-person: /// What F6 shows now.
+    // without camera: third-person: #[derive(Resource, Clone, Copy, Default, PartialEq, Eq, Debug)]
+    // without camera: third-person: enum PhysicsDebugView {
     #[default]
     Off,
     Colliders,
+    // camera: third-person: begin
     CameraRays,
+    // camera: third-person: end
 }
 
 /// What F6 showed as photo mode began, so leaving it shows that again.
@@ -75,7 +88,10 @@ struct ViewBeforePhoto(PhysicsDebugView);
 
 // ==== Systems ================================================================
 
+// camera: third-person: begin
 /// Steps to the next view on F6: the colliders, the camera's rays, then nothing.
+// camera: third-person: end
+// without camera: third-person: /// Steps to the next view on F6: the colliders, then nothing.
 fn step_physics_debug(mut view: ResMut<PhysicsDebugView>) {
     *view = next_view(*view);
 }
@@ -103,7 +119,9 @@ fn show_physics_debug_status(
     let words = match *view {
         PhysicsDebugView::Off => return,
         PhysicsDebugView::Colliders => COLLIDERS_WORDS,
+        // camera: third-person: begin
         PhysicsDebugView::CameraRays => CAMERA_RAYS_WORDS,
+        // camera: third-person: end
     };
     if let Ok(row) = rows.single() {
         spawn_status(
@@ -140,8 +158,11 @@ fn restore_physics_debug_after_photo(
 fn next_view(view: PhysicsDebugView) -> PhysicsDebugView {
     match view {
         PhysicsDebugView::Off => PhysicsDebugView::Colliders,
+        // camera: third-person: begin
         PhysicsDebugView::Colliders => PhysicsDebugView::CameraRays,
         PhysicsDebugView::CameraRays => PhysicsDebugView::Off,
+        // camera: third-person: end
+        // without camera: third-person: PhysicsDebugView::Colliders => PhysicsDebugView::Off,
     }
 }
 
@@ -152,13 +173,18 @@ mod tests {
     use super::*;
 
     #[test]
+    // camera: third-person: begin
     fn f6_shows_the_colliders_then_the_rays_then_nothing() {
+        // camera: third-person: end
+        // without camera: third-person: fn f6_shows_the_colliders_then_nothing() {
         let mut view = PhysicsDebugView::default();
         assert_eq!(view, PhysicsDebugView::Off);
         view = next_view(view);
         assert_eq!(view, PhysicsDebugView::Colliders);
+        // camera: third-person: begin
         view = next_view(view);
         assert_eq!(view, PhysicsDebugView::CameraRays);
+        // camera: third-person: end
         view = next_view(view);
         assert_eq!(view, PhysicsDebugView::Off);
     }
