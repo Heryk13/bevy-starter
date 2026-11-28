@@ -83,8 +83,11 @@ enum Shoulder {
 
 // ==== Systems ================================================================
 
-/// Puts the camera in third person as it spawns. With other cameras in the game, the switch
-/// (`camera_switch.rs`) then keeps only the saved one's view.
+/// Puts the camera in third person as it spawns.
+// camera: switch: begin
+/// With other cameras in the game, the switch (`camera_switch.rs`) then keeps only the saved
+/// one's view.
+// camera: switch: end
 fn view_in_third_person(add: On<Add<PlayroomCamera>>, mut commands: Commands) {
     commands
         .entity(add.entity)

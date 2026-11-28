@@ -22,8 +22,11 @@ pub(crate) struct FirstPersonView;
 
 // ==== Systems ================================================================
 
-/// Puts the camera in first person as it spawns. With other cameras in the game, the switch
-/// (`camera_switch.rs`) then keeps only the saved one's view.
+/// Puts the camera in first person as it spawns.
+// camera: switch: begin
+/// With other cameras in the game, the switch (`camera_switch.rs`) then keeps only the saved
+/// one's view.
+// camera: switch: end
 fn view_in_first_person(add: On<Add<PlayroomCamera>>, mut commands: Commands) {
     commands.entity(add.entity).insert(FirstPersonView);
 }

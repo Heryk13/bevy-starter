@@ -364,8 +364,8 @@ eye height, and each camera file puts its view on it as it spawns.
 `ThirdPersonView` (`third_person.rs`) holds it behind and above a shoulder, V swapping it, <!-- camera: third-person -->
 pulled in short of a wall a ray from the eyes meets, though not of something narrow, a trunk <!-- camera: third-person -->
 or a post, which two more rays to either side pass. <!-- camera: third-person -->
-`camera_switch.rs` keeps only the saved one's view (`GameData::camera`), and F5, a game key in
-release builds too, steps to the next in `CAMERA_VIEWS`, at once.
+`camera_switch.rs` keeps only the saved one's view (`GameData::camera`), and F5, a game key in <!-- camera: switch -->
+release builds too, steps to the next in `CAMERA_VIEWS`, at once. <!-- camera: switch -->
 `walk_player` turns the four walk actions (`MOVE_FORWARD`, `MOVE_BACK`, `MOVE_LEFT`,
 `MOVE_RIGHT`, which `player.rs` registers on W, S, A and D and the Controls page of Settings
 lets the player rebind) into the body's velocity across the ground,
