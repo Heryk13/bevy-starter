@@ -351,7 +351,7 @@ frames' memory back.
 
 ### Gameplay
 
-On `3d/player` the playroom, walked in first person: `spawn_playroom` (`gameplay/playroom.rs`)
+On `3d/player` the playroom, walked by the player: `spawn_playroom` (`gameplay/playroom.rs`)
 spawns the level the loading screen loaded, the sun and the sky, with a static trimesh collider
 on every mesh but the pool's water, and `spawn_sun_glare` (`playroom/sun_glare.rs`) the glare
 drawn over the sun. Physics is avian3d, whose `PhysicsPlugins` sit in `main.rs` next to
@@ -360,7 +360,7 @@ are built, `ColliderConstructorHierarchyReady` triggers `spawn_player` (`gamepla
 a dynamic capsule with its rotation locked, where the `Session` left it, and adding its `Player`
 triggers `spawn_playroom_camera` (`player/look.rs`), the level's camera as the body's child at
 eye height, and each camera file puts its view on it as it spawns.
-`FirstPersonView` (`first_person.rs`) holds it at the eyes.
+`FirstPersonView` (`first_person.rs`) holds it at the eyes. <!-- camera: first-person -->
 `ThirdPersonView` (`third_person.rs`) holds it behind and above a shoulder, V swapping it, <!-- camera: third-person -->
 pulled in short of a wall a ray from the eyes meets, though not of something narrow, a trunk <!-- camera: third-person -->
 or a post, which two more rays to either side pass. <!-- camera: third-person -->
@@ -376,12 +376,15 @@ modal open, and in dev builds in photo mode too, whose free camera turns with th
 pure `is_cursor_locked`), and free the rest of the time, so the pause menu, a modal and the
 menus all get it back. A modal is whatever Esc closes first, the
 `ClosesOnEsc` of `ui.rs`, so it never names the explorer, and a dev window the pointer goes
-through (the keys panel, slow motion) leaves the cursor held. Each camera is one file, and every
-line outside it that names it ends with its marker (`// camera: first-person`,
-`// camera: third-person`, and `// camera: switch` for F5), so a game that leaves a camera out
-deletes the file and those lines. The look and the cursor are the exception: every camera needs
-them, so they sit in `look.rs`, unmarked, rather than in the first camera's file, which a game
-may delete, and rather than copied into each camera, where the copies would drift apart.
+through (the keys panel, slow motion) leaves the cursor held. Each camera is one file, and
+everything outside it that names it carries its marker:
+`// camera: first-person`, <!-- camera: first-person -->
+`// camera: third-person`, <!-- camera: third-person -->
+`// camera: switch` for F5, <!-- camera: switch -->
+so a game that leaves a camera out deletes the file and what is marked. The look and the cursor
+are the exception: every camera needs them, so they sit in `look.rs`, unmarked, rather than in
+a camera's file, which a game may delete, and rather than copied into each camera, where the
+copies would drift apart.
 What makes a camera the level's is one component, `PlayroomCamera` in `playroom.rs`: it requires the `Camera3d` and the camera kit (exposure, sky light, bloom,
 SSAO, SMAA, `Msaa::Off`), so any camera that carries it looks the same. It draws first
 (`PLAYROOM_CAMERA_ORDER`, below the screen camera's 0), so the UI lands on top of the level.

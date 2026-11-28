@@ -20,7 +20,7 @@ const FREE_CAMERA_SPEED_M_PER_S: f32 = 3.0;
 // faster in the prop editor: a map is built across the whole level
 const EDITOR_CAMERA_SPEED_M_PER_S: f32 = 8.0;
 
-// ---- turning: as first person turns -----------------------------------------
+// ---- turning: as the player's look turns, in look.rs ------------------------
 const FREE_CAMERA_LOOK_RAD_PER_PX: f32 = 0.002;
 // short of straight up and down, where the view would no longer know which way is left
 const FREE_CAMERA_PITCH_LIMIT_DEG: f32 = 85.0;
