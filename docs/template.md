@@ -156,7 +156,7 @@ src/
         isometric.rs  the camera above at one angle, the body facing its walk or its aim <!-- camera: isometric -->
         look.rs       every camera's: the camera on the body, the mouse look, the cursor lock
         others.rs     the other players, in a game played together: capsules, the ring <!-- multiplayer -->
-        split_screen.rs  a second player on this PC: Select on a gamepad, the window cut in two <!-- split screen -->
+        split_screen.rs  a second player on this PC: X on a gamepad asks what it plays, the window cut in two <!-- split screen -->
         third_person.rs  the camera over the shoulder, V to swap it, pulled in by walls <!-- camera: third-person -->
       playroom.rs   the test level, its colliders, sun and sky, and the kit its cameras carry
       playroom/

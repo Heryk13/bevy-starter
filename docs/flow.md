@@ -62,6 +62,14 @@ Esc, in these flows, is also Start or B on a gamepad: both are the pause action'
 (`overlays.rs`). A gamepad moves through the buttons of the topmost layer only, so a dialog or
 an overlay keeps its focus over what is under it (`ui/navigation.rs`).
 
+<!-- split screen: begin -->
+With a split screen, a gamepad in gameplay plays nobody until X on it asks what it will play
+(`split_screen.rs`): until then its Start and B do nothing, since `Controls` does not hear an
+`UnclaimedPad`. The question is a dialog over the game, which keeps running for the other
+player, and Select gives a gamepad's player back. Leaving gameplay gives every gamepad back to
+the first player, so all of them move through the menus.
+<!-- split screen: end -->
+
 <!-- multiplayer: begin -->
 **Multiplayer** (`src/multiplayer.rs` and its folder; every line outside them that names it ends
 with `// multiplayer`) keeps where this game stands on the network in `Network`: `Offline`,

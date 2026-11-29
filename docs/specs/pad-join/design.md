@@ -1,6 +1,6 @@
 # Joining the split screen from a gamepad
 
-**Status:** building, 2026-11-29: steps 1 and 2 of 3 done.
+**Status:** built, 2026-11-29. Not tried yet with real gamepads.
 
 ## What it does
 
