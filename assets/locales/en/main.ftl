@@ -76,6 +76,9 @@ action-move-right = Move Right
 # camera: third-person: begin
 action-swap-shoulder = Swap Shoulder
 # camera: third-person: end
+# camera: isometric: begin
+action-aim = Aim
+# camera: isometric: end
 # camera: switch: begin
 action-switch-camera = Switch Camera
 # camera: switch: end

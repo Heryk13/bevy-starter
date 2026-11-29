@@ -76,6 +76,9 @@ action-move-right = 右へ移動
 # camera: third-person: begin
 action-swap-shoulder = 肩を切り替え
 # camera: third-person: end
+# camera: isometric: begin
+action-aim = エイム
+# camera: isometric: end
 # camera: switch: begin
 action-switch-camera = カメラ切り替え
 # camera: switch: end

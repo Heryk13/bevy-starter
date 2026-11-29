@@ -3,7 +3,7 @@ use bevy::camera::Viewport;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
-use super::isometric::IsometricView; // camera: isometric
+use super::isometric::{self, IsometricView}; // camera: isometric
 use super::look::{EYE_OFFSET_M, FixedView, look_delta_px, turn_view};
 use super::{Player, capsule_body, view_yaw, walk_velocity};
 use crate::input::GuestPad;
@@ -50,7 +50,14 @@ pub(super) fn plugin(app: &mut App) {
     // camera: isometric: begin
     app.add_systems(
         Update,
-        share_isometric_view.run_if(in_state(Screen::Gameplay)),
+        (
+            share_isometric_view,
+            // the aim wins over the walk's turn, as the first player's does
+            aim_as_guests
+                .after(isometric::face_the_walk)
+                .run_if(in_state(Pause::Off)),
+        )
+            .run_if(in_state(Screen::Gameplay)),
     );
     // camera: isometric: end
 }
@@ -237,6 +244,29 @@ fn share_isometric_view(
         } else {
             camera.remove::<IsometricView>();
         }
+    }
+}
+
+/// Turns each other player seen from above to where its right stick points while it holds its
+/// L2, as the first player aims, and hangs its camera back at the view's angle after the turn.
+/// A guest has no cursor: the stick is its only aim.
+fn aim_as_guests(
+    mut guests: Query<(&Guest, &mut Transform)>,
+    mut cameras: Query<&mut Transform, (With<IsometricView>, Without<Guest>)>,
+    pads: Query<&Gamepad>,
+) {
+    for (guest, mut body) in &mut guests {
+        let (Ok(pad), Ok(mut camera)) = (pads.get(guest.pad), cameras.get_mut(guest.camera)) else {
+            continue;
+        };
+        if !pad.pressed(isometric::AIM_PAD_BUTTON) {
+            continue;
+        }
+        let Some(turn) = isometric::stick_aim(pad.right_stick()).and_then(isometric::facing) else {
+            continue;
+        };
+        body.rotation = turn;
+        *camera = isometric::placed(turn);
     }
 }
 // camera: isometric: end

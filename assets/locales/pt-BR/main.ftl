@@ -75,6 +75,9 @@ action-move-right = Mover para a Direita
 # camera: third-person: begin
 action-swap-shoulder = Trocar de Ombro
 # camera: third-person: end
+# camera: isometric: begin
+action-aim = Mirar
+# camera: isometric: end
 # camera: switch: begin
 action-switch-camera = Trocar Câmera
 # camera: switch: end

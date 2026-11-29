@@ -1,8 +1,11 @@
 use avian3d::prelude::LinearVelocity;
 use bevy::prelude::*;
 
+use bevy::window::PrimaryWindow;
+
 use super::look::{EYE_OFFSET_M, FixedView};
-use super::walk_player;
+use super::{Player, walk_player};
+use crate::input::{Action, ActionName, Binding, Controls, Page, register_action, register_pad};
 use crate::screens::gameplay::playroom::PlayroomCamera;
 use crate::screens::{Pause, Screen};
 
@@ -20,6 +23,16 @@ const ISOMETRIC_DISTANCE_M: f32 = 12.0;
 // under this speed across the ground a body is standing still, and keeps the way it faced
 const FACE_WALK_MIN_SPEED_M_PER_S: f32 = 0.1;
 
+// ---- aim: held, the body faces the cursor or the right stick ----------------
+const AIM: ActionName = ActionName("aim");
+const AIM_BUTTON: MouseButton = MouseButton::Right;
+// L2, as Project Zomboid aims on a gamepad
+pub(super) const AIM_PAD_BUTTON: GamepadButton = GamepadButton::LeftTrigger2;
+const AIM_LABEL: &str = "action-aim";
+// how far a right stick is pushed before it aims, so one resting a little off its middle
+// never turns the body
+const AIM_STICK_DEAD_ZONE: f32 = 0.3;
+
 // ---- derived from the view --------------------------------------------------
 const ISOMETRIC_YAW_RAD: f32 = ISOMETRIC_YAW_DEG.to_radians();
 const ISOMETRIC_TILT_RAD: f32 = ISOMETRIC_TILT_DEG.to_radians();
@@ -28,19 +41,31 @@ const ISOMETRIC_TILT_RAD: f32 = ISOMETRIC_TILT_DEG.to_radians();
 
 /// Shows the player from above and behind at one angle, in perspective, as *Project Zomboid*'s
 /// view drawn in 3D: the camera never turns, so the walk keys follow the screen, and the body
-/// turns to the way it walks. The camera still hangs from the body, which `look.rs` hangs it
-/// from, and is placed every frame so that the body's turn is undone on it. A game that keeps
-/// another camera deletes this file and every line marked `// camera: isometric`.
+/// turns to the way it walks, or, while the aim is held, to the cursor or the right stick. The
+/// camera still hangs from the body, which `look.rs` hangs it from, and is placed every frame
+/// so that the body's turn is undone on it. A game that keeps another camera deletes this file
+/// and every line marked `// camera: isometric`.
 pub(super) fn plugin(app: &mut App) {
+    register_action(
+        app,
+        Action {
+            name: AIM,
+            default: Binding::Mouse(AIM_BUTTON),
+            page: Page::Game,
+            label: Some(AIM_LABEL),
+        },
+    );
+    register_pad(app, AIM, AIM_PAD_BUTTON);
     app.add_observer(view_isometric.run_if(in_state(Screen::Gameplay)));
     app.add_observer(level_the_camera);
     app.add_systems(
         Update,
         (
             free_the_look,
-            // the walk the body faces is the one the walk just set
-            face_the_walk
-                .after(walk_player)
+            // the walk the body faces is the one the walk just set, and the aim, after it,
+            // wins over it
+            (face_the_walk.after(walk_player), aim_player)
+                .chain()
                 // photo mode's free camera moves it on the body, out of the running game
                 .run_if(in_state(Pause::Off)),
         ),
@@ -123,7 +148,69 @@ pub(super) fn face_the_walk(
     }
 }
 
+/// Turns the player to where it aims while the aim is held, as *Project Zomboid*'s: where the
+/// right stick points on the screen when one is pushed, else at the point under the cursor on
+/// the level plane through the body's middle. The camera is hung back at the view's angle
+/// after the turn, as the walk's turn does. Only while the camera hangs from the body: the
+/// prop editor lifts it off, and turns it with the same button.
+fn aim_player(
+    controls: Controls,
+    window: Single<&Window, With<PrimaryWindow>>,
+    body: Single<(Entity, &mut Transform), With<Player>>,
+    camera: Single<
+        (&Camera, &ChildOf, &mut Transform),
+        (With<PlayroomCamera>, With<IsometricView>, Without<Player>),
+    >,
+) {
+    if !controls.pressed(AIM) {
+        return;
+    }
+    let (body, mut body_place) = body.into_inner();
+    let (camera, parent, mut hung) = camera.into_inner();
+    if parent.parent() != body {
+        return;
+    }
+    let way = stick_aim(controls.stick(Gamepad::right_stick))
+        .or_else(|| cursor_aim(&window, camera, &body_place, &hung));
+    let Some(turn) = way.and_then(facing) else {
+        return;
+    };
+    body_place.rotation = turn;
+    *hung = placed(turn);
+}
+
 // ==== Helpers ================================================================
+
+/// Returns the way from the body, placed at `body`, to the point under the cursor on the level
+/// plane through the body's middle, seen through `camera` hung from it at `hung`; none with the
+/// cursor off the window, or pointing over the horizon.
+fn cursor_aim(
+    window: &Window,
+    camera: &Camera,
+    body: &Transform,
+    hung: &Transform,
+) -> Option<Vec3> {
+    let cursor = window.cursor_position()?;
+    // from the view's own corner: in a split screen the first player's view is part of the
+    // window only
+    let corner = camera
+        .logical_viewport_rect()
+        .map_or(Vec2::ZERO, |rect| rect.min);
+    // where the camera is this frame, not its `GlobalTransform`, which is brought up to date
+    // only after `Update` and would aim from where the body stood a frame ago
+    let global = GlobalTransform::from(body.mul_transform(*hung));
+    let ray = camera.viewport_to_world(&global, cursor - corner).ok()?;
+    let distance = ray.intersect_plane(body.translation, InfinitePlane3d::new(Vec3::Y))?;
+    Some(ray.get_point(distance) - body.translation)
+}
+
+/// Returns the way a right stick pushed to `stick` points on the screen, as a way across the
+/// ground, or none for one resting inside `AIM_STICK_DEAD_ZONE`. Up on the stick is up on the
+/// screen, away from the camera.
+pub(super) fn stick_aim(stick: Vec2) -> Option<Vec3> {
+    (stick.length() > AIM_STICK_DEAD_ZONE)
+        .then(|| Quat::from_rotation_y(ISOMETRIC_YAW_RAD) * Vec3::new(stick.x, 0.0, -stick.y))
+}
 
 /// Returns the view's one angle in the world: turned across by the yaw, tilted down by the
 /// tilt.
@@ -197,5 +284,18 @@ mod tests {
     #[test]
     fn a_direction_straight_up_faces_nowhere() {
         assert!(facing(Vec3::Y).is_none());
+    }
+
+    #[test]
+    fn the_stick_pushed_up_aims_away_from_the_camera() {
+        let (place, _) = in_the_world(Quat::IDENTITY);
+        let away = Vec3::new(-place.x, 0.0, -place.z).normalize();
+        let aim = stick_aim(Vec2::Y).unwrap();
+        assert!(aim.normalize().abs_diff_eq(away, TOLERANCE));
+    }
+
+    #[test]
+    fn a_stick_resting_inside_the_dead_zone_aims_nowhere() {
+        assert!(stick_aim(Vec2::X * AIM_STICK_DEAD_ZONE / 2.0).is_none());
     }
 }
