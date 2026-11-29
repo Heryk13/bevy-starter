@@ -44,6 +44,14 @@ notice-host-ended = ホストがゲームを終了しました。
 notice-open-to-lan = ゲームをLANに公開しました。同じネットワークの友達は「サーバーを探す」から参加できます。
 # multiplayer: end
 
+## split screen
+
+# split screen: begin
+split-screen-question = このコントローラーで誰が遊びますか？
+split-screen-add-player = プレイヤー2を追加
+split-screen-cancel = キャンセル
+# split screen: end
+
 ## overlays
 
 overlay-close = 閉じる

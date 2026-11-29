@@ -43,6 +43,14 @@ notice-host-ended = O host encerrou o jogo.
 notice-open-to-lan = Seu jogo está aberto para LAN. Amigos na sua rede podem entrar por Encontrar Servidor.
 # multiplayer: end
 
+## split screen
+
+# split screen: begin
+split-screen-question = Quem vai jogar com este controle?
+split-screen-add-player = Adicionar Jogador 2
+split-screen-cancel = Cancelar
+# split screen: end
+
 ## overlays
 
 overlay-close = Fechar

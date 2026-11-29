@@ -1,6 +1,9 @@
 use avian3d::prelude::LinearVelocity;
 use bevy::camera::Viewport;
+use bevy::input::InputSystems;
+use bevy::input_focus::InputFocusVisible;
 use bevy::prelude::*;
+use bevy::ui_widgets::Activate;
 use bevy::window::PrimaryWindow;
 
 use super::isometric::{self, IsometricView}; // camera: isometric
@@ -9,6 +12,7 @@ use super::{Player, capsule_body, view_yaw, walk_velocity};
 use crate::input::GuestPad;
 use crate::screens::gameplay::playroom::{PLAYROOM_CAMERA_ORDER, PlayroomCamera, PlayroomView};
 use crate::screens::{Pause, Screen};
+use crate::ui::{self, ButtonKind};
 
 // ==== Config =================================================================
 
@@ -17,18 +21,22 @@ use crate::screens::{Pause, Screen};
 // (2026-11-24), lit by the sky alone, as if the sun's shadows covered everything; the layouts
 // for three and four (`views_of`) are ready for the day that is found
 const MAX_LOCAL_PLAYERS: usize = 2;
-// the button a gamepad joins with, and leaves with: one no action of the game takes
-const JOIN_PAD_BUTTON: GamepadButton = GamepadButton::Select;
+// the button a gamepad asks what it plays with: no action of the game takes it, and in the
+// question it already presses the focused answer (`ui/navigation.rs`)
+const ASK_PAD_BUTTON: GamepadButton = GamepadButton::South;
+// the button a gamepad leaves with: one no action of the game takes
+const LEAVE_PAD_BUTTON: GamepadButton = GamepadButton::Select;
 // how far apart the players start, each to the right of the one before, so none overlap
 const GUEST_SPAWN_OFFSET_M: f32 = 1.2;
 
 // ==== Plugin =================================================================
 
-/// A split screen: while the game runs, Select on a gamepad brings in one more player on this
-/// PC, up to `MAX_LOCAL_PLAYERS`, and Select again on it takes that player out. Each one has a
-/// body like the first player's, walks and looks around with its gamepad's sticks, and sees
-/// through a view of its own, the window cut top and bottom (`views_of`). The others are not
-/// saved: they are the first player's guests, gone as gameplay ends.
+/// A split screen: while the game runs, X on a gamepad asks what it will play, and Add Player 2
+/// brings in one more player on this PC, up to `MAX_LOCAL_PLAYERS`; Select on that gamepad
+/// takes its player out. Each one has a body like the first player's, walks and looks around
+/// with its gamepad's sticks, and sees through a view of its own, the window cut top and bottom
+/// (`views_of`). The others are not saved: they are the first player's guests, gone as
+/// gameplay ends.
 // multiplayer: begin
 /// Nor are they sent to a shared game.
 // multiplayer: end
@@ -37,7 +45,7 @@ pub(super) fn plugin(app: &mut App) {
     app.add_systems(
         Update,
         (
-            (take_or_give_back_pads, drop_guests_without_pad)
+            (drop_leaving_guests, drop_guests_without_pad)
                 .chain()
                 .run_if(in_state(Pause::Off)),
             (walk_guests, look_around_as_guests).run_if(in_state(Pause::Off)),
@@ -46,6 +54,17 @@ pub(super) fn plugin(app: &mut App) {
             .chain()
             .run_if(in_state(Screen::Gameplay)),
     );
+    // before Update, where the same X presses the focused answer: a sync point there applies
+    // every system's commands, so an answer that closed the question could read, later in that
+    // frame, as no question open, and the X would ask again
+    app.add_systems(
+        PreUpdate,
+        ask_what_pads_play
+            .after(InputSystems)
+            .run_if(in_state(Screen::Gameplay))
+            .run_if(in_state(Pause::Off)),
+    );
+    app.add_observer(answer_pad_question.run_if(in_state(Screen::Gameplay)));
     app.add_systems(OnExit(Screen::Gameplay), give_back_every_pad);
     // camera: isometric: begin
     app.add_systems(
@@ -77,71 +96,109 @@ struct Guest {
 #[derive(Component)]
 struct GuestCamera;
 
+/// What a gamepad can be given to play: one answer of the question it asks.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum PadChoice {
+    AddPlayer,
+}
+
+impl PadChoice {
+    /// Returns the translation key of the answer's button.
+    fn label(self) -> &'static str {
+        match self {
+            Self::AddPlayer => "split-screen-add-player",
+        }
+    }
+}
+
+/// Marks an answer's button: what it gives, and the gamepad that asked, which gets it whichever
+/// gamepad presses the button.
+#[derive(Component)]
+struct PadAnswer {
+    choice: PadChoice,
+    pad: Entity,
+}
+
 // ==== Systems ================================================================
 
-/// Brings in a player for each gamepad whose Select was just pressed, or takes out the player
-/// that gamepad already plays.
-fn take_or_give_back_pads(
+/// Asks the first gamepad whose X was just pressed, among those no other player has, what it
+/// will play: one question at a time, and none when there is nothing to choose.
+fn ask_what_pads_play(
     mut commands: Commands,
-    pads: Query<(Entity, &Gamepad, Has<GuestPad>)>,
-    guests: Query<(Entity, &Guest)>,
+    pads: Query<(Entity, &Gamepad), Without<GuestPad>>,
+    guests: Query<(), With<Guest>>,
+    dialogs: Query<(), With<ui::Dialog>>,
+    mut focus_visible: ResMut<InputFocusVisible>,
+) {
+    if !dialogs.is_empty() {
+        return;
+    }
+    let Some((pad, _)) = pads
+        .iter()
+        .find(|(_, gamepad)| gamepad.just_pressed(ASK_PAD_BUTTON))
+    else {
+        return;
+    };
+    let choices = pad_choices(guests.iter().count() + 1);
+    if choices.is_empty() {
+        return;
+    }
+    commands.spawn(pad_question(pad, choices));
+    // asked from a gamepad, so the focus shows as a d-pad push shows it: navigation moves it to
+    // the first answer only while shown, and until then X would press nothing
+    focus_visible.0 = true;
+}
+
+/// Gives the gamepad that asked what its pressed answer says, while it still has no other
+/// player and the answer is still one it could choose.
+fn answer_pad_question(
+    activate: On<Activate>,
+    mut commands: Commands,
+    answers: Query<&PadAnswer>,
+    pads: Query<(), (With<Gamepad>, Without<GuestPad>)>,
+    guests: Query<&Guest>,
     player: Single<&Transform, With<Player>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    let mut count = guests.iter().count();
-    let mut next_seat = guests
-        .iter()
-        .map(|(_, guest)| guest.seat)
-        .max()
-        .unwrap_or(0)
-        + 1;
-    for (pad, gamepad, taken) in &pads {
-        if !gamepad.just_pressed(JOIN_PAD_BUTTON) {
+    let Ok(answer) = answers.get(activate.entity) else {
+        return;
+    };
+    // unplugged since it asked, or the room taken
+    let players = guests.iter().count() + 1;
+    if !pads.contains(answer.pad) || !pad_choices(players).contains(&answer.choice) {
+        return;
+    }
+    match answer.choice {
+        PadChoice::AddPlayer => {
+            let seat = guests.iter().map(|guest| guest.seat).max().unwrap_or(0) + 1;
+            spawn_guest(
+                &mut commands,
+                answer.pad,
+                seat,
+                &player,
+                &mut meshes,
+                &mut materials,
+            );
+        }
+    }
+}
+
+/// Takes out the player of each gamepad whose Select was just pressed.
+fn drop_leaving_guests(
+    mut commands: Commands,
+    pads: Query<(Entity, &Gamepad), With<GuestPad>>,
+    guests: Query<(Entity, &Guest)>,
+) {
+    for (pad, gamepad) in &pads {
+        if !gamepad.just_pressed(LEAVE_PAD_BUTTON) {
             continue;
         }
-        if taken {
-            for (body, _) in guests.iter().filter(|(_, guest)| guest.pad == pad) {
-                commands.entity(body).despawn();
-                count -= 1;
-            }
-            commands.entity(pad).remove::<GuestPad>();
-            info!("a player left the split screen");
-            continue;
+        for (body, _) in guests.iter().filter(|(_, guest)| guest.pad == pad) {
+            commands.entity(body).despawn();
         }
-        if count + 1 >= MAX_LOCAL_PLAYERS {
-            continue;
-        }
-        let at = player.translation + player.right() * GUEST_SPAWN_OFFSET_M * next_seat as f32;
-        let body = commands
-            .spawn((
-                capsule_body(&mut meshes, &mut materials),
-                Transform::from_translation(at).with_rotation(player.rotation),
-                DespawnOnExit(Screen::Gameplay),
-            ))
-            .id();
-        let camera = commands
-            .spawn((
-                PlayroomView,
-                GuestCamera,
-                // below the first player's, one each, so no two views draw in the same order
-                Camera {
-                    order: PLAYROOM_CAMERA_ORDER - next_seat as isize,
-                    ..default()
-                },
-                Transform::from_xyz(0.0, EYE_OFFSET_M, 0.0),
-                ChildOf(body),
-            ))
-            .id();
-        commands.entity(body).insert(Guest {
-            pad,
-            camera,
-            seat: next_seat,
-        });
-        commands.entity(pad).insert(GuestPad);
-        next_seat += 1;
-        count += 1;
-        info!("a player joined the split screen");
+        commands.entity(pad).remove::<GuestPad>();
+        info!("a player left the split screen");
     }
 }
 
@@ -280,6 +337,94 @@ fn give_back_every_pad(mut commands: Commands, pads: Query<Entity, With<GuestPad
 
 // ==== Helpers ================================================================
 
+/// Brings in another player on this PC for `pad`, in `seat`, beside the first player standing
+/// at `player`: its body, and the camera it sees through.
+fn spawn_guest(
+    commands: &mut Commands,
+    pad: Entity,
+    seat: u32,
+    player: &Transform,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
+) {
+    let at = player.translation + player.right() * GUEST_SPAWN_OFFSET_M * seat as f32;
+    let body = commands
+        .spawn((
+            capsule_body(meshes, materials),
+            Transform::from_translation(at).with_rotation(player.rotation),
+            DespawnOnExit(Screen::Gameplay),
+        ))
+        .id();
+    let camera = commands
+        .spawn((
+            PlayroomView,
+            GuestCamera,
+            // below the first player's, one each, so no two views draw in the same order
+            Camera {
+                order: PLAYROOM_CAMERA_ORDER - seat as isize,
+                ..default()
+            },
+            Transform::from_xyz(0.0, EYE_OFFSET_M, 0.0),
+            ChildOf(body),
+        ))
+        .id();
+    commands.entity(body).insert(Guest { pad, camera, seat });
+    commands.entity(pad).insert(GuestPad);
+    info!("a player joined the split screen");
+}
+
+/// Returns the question `pad` asks, ready to spawn over the game: a button for each of
+/// `choices`, each naming `pad`, and Cancel. Built like `ui::dialog`, which asks Yes or No only.
+fn pad_question(pad: Entity, choices: Vec<PadChoice>) -> impl Bundle {
+    let answers = choices.into_iter().map(move |choice| {
+        (
+            ui::button(choice.label(), ButtonKind::Primary),
+            ui::CloseDialog,
+            PadAnswer { choice, pad },
+        )
+    });
+    (
+        ui::floating_root(ui::DIALOG_Z_INDEX),
+        ui::Dialog,
+        ui::ClosesOnEsc,
+        DespawnOnExit(Screen::Gameplay),
+        children![(
+            ui::card(ui::DIALOG_WIDTH_PX),
+            children![
+                (
+                    ui::label("split-screen-question"),
+                    TextLayout::justify(Justify::Center)
+                ),
+                (
+                    // a column, since the day Control Player 1 joins three are too wide for a row
+                    Node {
+                        flex_direction: FlexDirection::Column,
+                        row_gap: px(ui::BUTTON_GAP_PX),
+                        ..default()
+                    },
+                    Children::spawn((
+                        SpawnIter(answers),
+                        Spawn((
+                            ui::button("split-screen-cancel", ButtonKind::Quiet),
+                            ui::CloseDialog,
+                        )),
+                    )),
+                ),
+            ],
+        )],
+    )
+}
+
+/// Returns what a gamepad no other player has can choose, with `players` playing on this PC:
+/// a player of its own while the split screen has room.
+fn pad_choices(players: usize) -> Vec<PadChoice> {
+    let mut choices = Vec::new();
+    if players < MAX_LOCAL_PLAYERS {
+        choices.push(PadChoice::AddPlayer);
+    }
+    choices
+}
+
 /// Puts `camera` on `view`, `None` being the whole window, clearing the window first or not as
 /// `clears` says, unless it is so already, since writing the same would still mark the camera
 /// changed.
@@ -368,6 +513,19 @@ mod tests {
         assert_eq!(views[0].physical_position, UVec2::ZERO);
         assert_eq!(views[0].physical_size.x, WINDOW.x);
         assert_eq!(views[1].physical_position.y, views[0].physical_size.y);
+    }
+
+    #[test]
+    fn a_gamepad_can_add_a_player_while_the_split_screen_has_room() {
+        assert_eq!(
+            pad_choices(MAX_LOCAL_PLAYERS - 1),
+            vec![PadChoice::AddPlayer]
+        );
+    }
+
+    #[test]
+    fn a_gamepad_has_nothing_to_choose_once_the_split_screen_is_full() {
+        assert!(pad_choices(MAX_LOCAL_PLAYERS).is_empty());
     }
 
     #[test]

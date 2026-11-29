@@ -44,6 +44,14 @@ notice-host-ended = The host ended the game.
 notice-open-to-lan = Your game is open to LAN. Friends on your network can join it from Find Server.
 # multiplayer: end
 
+## split screen
+
+# split screen: begin
+split-screen-question = Who will play with this gamepad?
+split-screen-add-player = Add Player 2
+split-screen-cancel = Cancel
+# split screen: end
+
 ## overlays
 
 overlay-close = Close
