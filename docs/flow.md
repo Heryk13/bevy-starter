@@ -364,15 +364,21 @@ eye height, and each camera file puts its view on it as it spawns.
 `ThirdPersonView` (`third_person.rs`) holds it behind and above a shoulder, V swapping it, <!-- camera: third-person -->
 pulled in short of a wall a ray from the eyes meets, though not of something narrow, a trunk <!-- camera: third-person -->
 or a post, which two more rays to either side pass. <!-- camera: third-person -->
+`IsometricView` (`isometric.rs`) holds it above and behind at one angle, the body's turn <!-- camera: isometric -->
+undone on it every frame, and turns the body to its walk, or, while the aim is held (the right <!-- camera: isometric -->
+button, L2), to the cursor or the right stick. <!-- camera: isometric -->
 `camera_switch.rs` keeps only the saved one's view (`GameData::camera`), and F5, a game key in <!-- camera: switch -->
 release builds too, steps to the next in `CAMERA_VIEWS`, at once. <!-- camera: switch -->
 `walk_player` turns the four walk actions (`MOVE_FORWARD`, `MOVE_BACK`, `MOVE_LEFT`,
 `MOVE_RIGHT`, which `player.rs` registers on W, S, A and D and the Controls page of Settings
-lets the player rebind) into the body's velocity across the ground,
+lets the player rebind) into the body's velocity across the ground, turned to where the view
+faces (`view_yaw`), so the keys follow the screen under a camera that keeps its own angle;
 `look_around` turns the body for the yaw and tilts the camera for the pitch, and both run only in
 `Pause::Off`; `look_around` also stops while a modal is open over the running game, the file
-explorer say. `hold_cursor` keeps the cursor locked exactly then, the game running with no
-modal open, and in dev builds in photo mode too, whose free camera turns with the mouse (the
+explorer say, and leaves alone a camera with a `FixedView` (`look.rs`), one that keeps an angle
+of its own. `hold_cursor` keeps the cursor locked exactly then, the game running with no modal
+open and no `FixedView`, the mouse pointing rather than turning under one, and in dev builds in
+photo mode too, whose free camera turns with the mouse (the
 pure `is_cursor_locked`), and free the rest of the time, so the pause menu, a modal and the
 menus all get it back. A modal is whatever Esc closes first, the
 `ClosesOnEsc` of `ui.rs`, so it never names the explorer, and a dev window the pointer goes
@@ -380,6 +386,7 @@ through (the keys panel, slow motion) leaves the cursor held. Each camera is one
 everything outside it that names it carries its marker:
 `// camera: first-person`, <!-- camera: first-person -->
 `// camera: third-person`, <!-- camera: third-person -->
+`// camera: isometric`, <!-- camera: isometric -->
 `// camera: switch` for F5, <!-- camera: switch -->
 so a game that leaves a camera out deletes the file and what is marked. The look and the cursor
 are the exception: every camera needs them, so they sit in `look.rs`, unmarked, rather than in

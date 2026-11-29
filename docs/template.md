@@ -153,6 +153,7 @@ src/
       player/
         camera_switch.rs  F5: the next camera, at once, kept in the save <!-- camera: switch -->
         first_person.rs  the camera at eye height <!-- camera: first-person -->
+        isometric.rs  the camera above at one angle, the body facing its walk or its aim <!-- camera: isometric -->
         look.rs       every camera's: the camera on the body, the mouse look, the cursor lock
         others.rs     the other players, in a game played together: capsules, the ring <!-- multiplayer -->
         split_screen.rs  a second player on this PC: Select on a gamepad, the window cut in two <!-- split screen -->

@@ -1,6 +1,6 @@
 # Isometric: a fixed camera above, the body facing its walk or its aim
 
-Status: **designed**, not built.
+Status: **built** 2026-11-29; `just run` still to try in the game.
 Date: 2026-11-29
 Bevy: 0.20.0
 Roadmap: row 16 of `docs/roadmap/roadmap.md`, from its "as agreed" section; the walls and roofs
@@ -68,3 +68,17 @@ person, the save keeps it, and a second player on the split screen sees the game
    status.
 
 ## What changed while building it
+
+- **`FixedView` comes off in a system of its own, `free_the_look`**, not as the view comes off:
+  a camera spawns with every camera's view on it and the switch keeps one in the same frame, and
+  a removal an observer queued then could land after the view went back on, leaving it without
+  the look held.
+- **`IsometricView` remembers whether it placed the camera.** Levelling the camera as the view
+  comes off would otherwise also level a camera just spawned, which loses the saved pitch.
+- **`is_cursor_locked` takes `pointing`**, apart from a modal: photo mode's free camera still
+  turns with the mouse over an isometric game, so only the running game frees the cursor.
+- **The split screen imports `isometric` itself** (`use super::isometric::{self, IsometricView};`),
+  so the line naming the file stays one line with its marker, as `rustfmt` would split a longer
+  list of names.
+- **The markers were tried**: a copy with `isometric.rs` and its marked lines gone, and one with
+  only `isometric.rs` among the cameras, each pass clippy and the tests.
