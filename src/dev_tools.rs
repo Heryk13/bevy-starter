@@ -74,6 +74,9 @@ pub(super) fn plugin(app: &mut App) {
         prop_editor::plugin,
         file_explorer::plugin,
     ));
+    // no key of its own: on only under `just profile`, which it closes once the trace is done
+    #[cfg(feature = "profile")]
+    app.add_plugins(profile::plugin);
 }
 
 // ==== Inner Keys =============================================================

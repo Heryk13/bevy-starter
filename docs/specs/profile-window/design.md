@@ -1,6 +1,6 @@
 # Profile window: design
 
-**Status**: planned (2026-11-30).
+**Status**: built 2026-11-30 on `main`.
 
 `just profile` records how long every system takes, into a Chrome trace read at
 [ui.perfetto.dev](https://ui.perfetto.dev). In a game made from `3d/player` it froze the
@@ -117,3 +117,9 @@ One commit per step.
    once at the end, the trace written in seconds.
 
 ## What changed while building it
+
+- `Gated` wraps `ChromeLayer<Registry>` itself, not any `L`: it hands on only the six calls
+  `ChromeLayer` implements, and the trait's defaults stand for the rest on both sides.
+- The 5 second default is written once, in the `justfile` (`secs="5"`). Run without
+  `TRACE_SECS` (`cargo run --features profile`), the trace records from the start to the end,
+  as Bevy's does.

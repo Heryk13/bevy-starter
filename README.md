@@ -129,10 +129,13 @@ Windows brings it), while the game's own recipes run in PowerShell there.
 | `just profile` | Run the game recording how long each system takes      |
 | `just release` | Build an optimized release and package it into `dist/` |
 
-`just profile` writes a dated file into `profiles/` when the game closes. To read it, open
-[ui.perfetto.dev](https://ui.perfetto.dev) in any browser and drag the file in: it shows the
-time every system took, frame by frame. Traced builds are slower than normal ones, so compare
-systems with each other, and keep runs short, since the file grows fast.
+`just profile` records from the moment a game is entered, for 5 seconds (`just profile 10`
+for longer), then hides the window and closes the game while it writes a dated file into
+`profiles/`. The loading and the menu stay out of it: the trace grows by tens of MB a second,
+and a recording of minutes once filled the RAM and the disk as it was written. To read it,
+open [ui.perfetto.dev](https://ui.perfetto.dev) in any browser and drag the file in: it shows
+the time every system took, frame by frame. Traced builds are slower than normal ones, so
+compare systems with each other.
 
 - Turning this template into your own game: [docs/template.md](docs/template.md)
 - Development loop and code conventions: [CONTRIBUTING.md](CONTRIBUTING.md)
