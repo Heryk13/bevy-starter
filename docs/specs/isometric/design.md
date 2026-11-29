@@ -1,6 +1,6 @@
 # Isometric: a fixed camera above, the body facing its walk or its aim
 
-Status: **built** 2026-11-29; `just run` still to try in the game.
+Status: **built** 2026-11-29, tried in the game.
 Date: 2026-11-29
 Bevy: 0.20.0
 Roadmap: row 16 of `docs/roadmap/roadmap.md`, from its "as agreed" section; the walls and roofs
