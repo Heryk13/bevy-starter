@@ -11,6 +11,10 @@ mod fps;
 mod free_camera;
 mod keys_panel;
 mod photo_mode;
+// read by main.rs, which hands its layer to the log plugin; no key of its own, `just profile`
+// turns it on
+#[cfg(feature = "profile")]
+pub(crate) mod profile;
 // read by each genre, which shows the props, moves the camera and stops the player
 pub(crate) mod prop_editor;
 mod prop_editor_2d;
@@ -76,6 +80,9 @@ pub(super) fn plugin(app: &mut App) {
         prop_editor_2d::plugin,
         file_explorer::plugin,
     ));
+    // no key of its own: on only under `just profile`, which it closes once the trace is done
+    #[cfg(feature = "profile")]
+    app.add_plugins(profile::plugin);
 }
 
 // ==== Inner Keys =============================================================
