@@ -81,14 +81,14 @@ flowchart LR
 | ----------- | ----------------------------------------------------------------------- |
 | `main`      | The template for any game                                               |
 | `3d/base`   | A test level (`playroom.glb`) under a sky and a glaring sun             |
-| `3d/player` | Physics, a player in first or third person (F5 switches, V swaps shoulder), a split screen for a second player on a gamepad (Select), and the 3D dev tools (F6, F7) |
+| `3d/player` | Physics, a player in first person, third person or isometric (F5 switches, V swaps shoulder, the right button or L2 aims from above), a split screen for a second player on a gamepad (Select), and the 3D dev tools (F6, F7) |
 | `2d/base`   | A test room seen from above, drawn in tiles from an ASCII map           |
 | `2d/player` | A square that walks the room, the camera following it near an edge      |
 
 Each branch's `docs/specs/` holds the designs built on it and what is still to come.
-The cameras of `3d/player` (first-person and third-person, built, then isometric) are not
-branches of their own: a game keeps any of them, and switches between them with F5 when it
-keeps both. Multiplayer, in every branch, and the split screen of `3d/player` are options the
+The cameras of `3d/player` (first-person, third-person and isometric) are not branches of
+their own: a game keeps any of them, and switches between them with F5 when it keeps two or
+more. Multiplayer, in every branch, and the split screen of `3d/player` are options the
 same way. [`create-bevy-starter`](https://github.com/Heryk13/create-bevy-starter) builds a game
 from `main`, `3d/base`, `3d/player`, `2d/base` or `2d/player`, by its kind and, for a 3D game,
 the cameras ticked, for a 2D one, whether it has the player: it clones the branch, deletes the
