@@ -17,6 +17,7 @@ use crate::screens::{Pause, Screen};
 
 pub(crate) mod camera_switch; // camera: switch
 mod first_person; // camera: first-person
+mod isometric; // camera: isometric
 // every camera's: the camera on the body, the mouse look and the cursor
 mod look;
 mod others; // multiplayer
@@ -85,6 +86,7 @@ pub(super) fn plugin(app: &mut App) {
     app.add_plugins(look::plugin);
     app.add_plugins(first_person::plugin); // camera: first-person
     app.add_plugins(third_person::plugin); // camera: third-person
+    app.add_plugins(isometric::plugin); // camera: isometric
     app.add_plugins(camera_switch::plugin); // camera: switch
     app.add_plugins(others::plugin); // multiplayer
     app.add_plugins(split_screen::plugin); // split screen

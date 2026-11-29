@@ -2,6 +2,7 @@ use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use super::first_person::FirstPersonView; // camera: first-person
+use super::isometric::IsometricView; // camera: isometric
 use super::third_person::ThirdPersonView; // camera: third-person
 use crate::input::{
     Action, ActionName, Binding, Page, action_just_pressed, register_action, register_pad,
@@ -24,6 +25,7 @@ const SWITCH_CAMERA_LABEL: &str = "action-switch-camera";
 const CAMERA_VIEWS: &[CameraView] = &[
     CameraView::FirstPerson, // camera: first-person
     CameraView::ThirdPerson, // camera: third-person
+    CameraView::Isometric,   // camera: isometric
 ];
 
 // ==== Plugin =================================================================
@@ -61,6 +63,7 @@ pub(super) fn plugin(app: &mut App) {
 pub(crate) enum CameraView {
     FirstPerson, // camera: first-person
     ThirdPerson, // camera: third-person
+    Isometric,   // camera: isometric
 }
 
 // written by hand: the first camera of `CAMERA_VIEWS`, so a camera left out never leaves a
@@ -103,9 +106,11 @@ fn show_view(commands: &mut Commands, camera: Entity, view: CameraView) {
     let mut camera = commands.entity(camera);
     camera.remove::<FirstPersonView>(); // camera: first-person
     camera.remove::<ThirdPersonView>(); // camera: third-person
+    camera.remove::<IsometricView>(); // camera: isometric
     match view {
         CameraView::FirstPerson => camera.insert(FirstPersonView), // camera: first-person
         CameraView::ThirdPerson => camera.insert(ThirdPersonView::default()), // camera: third-person
+        CameraView::Isometric => camera.insert(IsometricView::default()),     // camera: isometric
     };
 }
 

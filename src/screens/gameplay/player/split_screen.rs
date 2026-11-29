@@ -3,7 +3,8 @@ use bevy::camera::Viewport;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
-use super::look::{EYE_OFFSET_M, look_delta_px, turn_view};
+use super::isometric::IsometricView; // camera: isometric
+use super::look::{EYE_OFFSET_M, FixedView, look_delta_px, turn_view};
 use super::{Player, capsule_body, view_yaw, walk_velocity};
 use crate::input::GuestPad;
 use crate::screens::gameplay::playroom::{PLAYROOM_CAMERA_ORDER, PlayroomCamera, PlayroomView};
@@ -46,6 +47,12 @@ pub(super) fn plugin(app: &mut App) {
             .run_if(in_state(Screen::Gameplay)),
     );
     app.add_systems(OnExit(Screen::Gameplay), give_back_every_pad);
+    // camera: isometric: begin
+    app.add_systems(
+        Update,
+        share_isometric_view.run_if(in_state(Screen::Gameplay)),
+    );
+    // camera: isometric: end
 }
 
 // ==== Components =============================================================
@@ -162,11 +169,12 @@ fn walk_guests(
     }
 }
 
-/// Turns each other player's view by its gamepad's right stick, as the first player's turns.
+/// Turns each other player's view by its gamepad's right stick, as the first player's turns,
+/// unless it is a view that keeps its own angle.
 fn look_around_as_guests(
     time: Res<Time>,
     mut guests: Query<(&Guest, &mut Transform)>,
-    mut cameras: Query<&mut Transform, (With<GuestCamera>, Without<Guest>)>,
+    mut cameras: Query<&mut Transform, (With<GuestCamera>, Without<Guest>, Without<FixedView>)>,
     pads: Query<&Gamepad>,
 ) {
     for (guest, mut body) in &mut guests {
@@ -208,6 +216,30 @@ fn lay_out_views(
         }
     }
 }
+
+// camera: isometric: begin
+/// Puts every other player's camera in the isometric view while the first player's is in it,
+/// and takes it off when it is not: the view is the game's, not each player's. The isometric
+/// view (`isometric.rs`) then places it over the guest's own body.
+fn share_isometric_view(
+    mut commands: Commands,
+    first: Single<Has<IsometricView>, With<PlayroomCamera>>,
+    cameras: Query<(Entity, Has<IsometricView>), With<GuestCamera>>,
+) {
+    let isometric = *first;
+    for (camera, already) in &cameras {
+        if already == isometric {
+            continue;
+        }
+        let mut camera = commands.entity(camera);
+        if isometric {
+            camera.insert(IsometricView::default());
+        } else {
+            camera.remove::<IsometricView>();
+        }
+    }
+}
+// camera: isometric: end
 
 /// Gives every gamepad back to the first player as gameplay ends, its guests gone with it.
 fn give_back_every_pad(mut commands: Commands, pads: Query<Entity, With<GuestPad>>) {

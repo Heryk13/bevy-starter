@@ -57,6 +57,14 @@ pub(super) fn plugin(app: &mut App) {
     );
 }
 
+// ==== Components =============================================================
+
+/// Marks a camera the look never turns, one that keeps an angle of its own: the mouse and the
+/// right sticks leave it and its body alone, and the cursor stays on screen over the running
+/// game, to point with.
+#[derive(Component, Default)]
+pub(super) struct FixedView;
+
 // ==== Systems ================================================================
 
 /// Spawns the playroom's camera as a child of the player at eye height, so it drops, walks
@@ -74,11 +82,13 @@ fn spawn_playroom_camera(add: On<Add<Player>>, mut commands: Commands, session: 
 /// Hides the cursor and holds it in place while the game runs with no modal open over it, so
 /// a turn never carries it out of the window and every move of the mouse becomes looking
 /// around; gives it back the rest of the time, for the menus and for a modal over the running
-/// game, the file explorer say. A modal is whatever Esc closes first (`ClosesOnEsc`), so a dev
-/// window the pointer goes through leaves it held. Writes only when that changes.
+/// game, the file explorer say, and over a `FixedView`, which the mouse points at rather than
+/// turns. A modal is whatever Esc closes first (`ClosesOnEsc`), so a dev window the pointer
+/// goes through leaves it held. Writes only when that changes.
 fn hold_cursor(
     pause: Option<Res<State<Pause>>>,
     modals: Query<(), With<ClosesOnEsc>>,
+    fixed: Query<(), (With<PlayroomCamera>, With<FixedView>)>,
     mut cursor: Single<&mut CursorOptions, With<PrimaryWindow>>,
     mut held: Local<Option<bool>>,
     #[cfg(feature = "dev")] editor: Option<Res<State<PropEditor>>>,
@@ -92,7 +102,7 @@ fn hold_cursor(
         && mouse.pressed(MouseButton::Right);
     #[cfg(not(feature = "dev"))]
     let turning = false;
-    let locked = is_cursor_locked(pause, !modals.is_empty(), turning);
+    let locked = is_cursor_locked(pause, !fixed.is_empty(), !modals.is_empty(), turning);
     // against what was last asked, not what the window says: where the OS refuses to hold the
     // cursor, Bevy puts the old mode back, and asking again every frame would only fail again
     if *held == Some(locked) {
@@ -117,7 +127,8 @@ pub(super) fn look_around(
     controls: Controls,
     time: Res<Time>,
     mut body: Single<&mut Transform, With<Player>>,
-    mut camera: Single<&mut Transform, (With<PlayroomCamera>, Without<Player>)>,
+    // a fixed view keeps its angle, so with one on the camera this system does not run
+    mut camera: Single<&mut Transform, (With<PlayroomCamera>, Without<Player>, Without<FixedView>)>,
 ) {
     let stick = controls.stick(Gamepad::right_stick);
     let delta = look_delta_px(mouse_motion.delta, stick, time.delta_secs());
@@ -127,12 +138,13 @@ pub(super) fn look_around(
 // ==== Helpers ================================================================
 
 /// Tells whether the cursor is held for looking around: only while the game runs, `pause`
-/// being `Off`, or in photo mode, whose free camera turns with the mouse, and no modal is
-/// open over it; or while the prop editor turns its camera, `turning`, though its window is a
-/// modal. Outside gameplay `pause` is `None`.
-fn is_cursor_locked(pause: Option<Pause>, modal_open: bool, turning: bool) -> bool {
+/// being `Off`, through a camera the look turns, not `pointing` at the level through a fixed
+/// one, or in photo mode, whose free camera turns with the mouse, and no modal is open over it;
+/// or while the prop editor turns its camera, `turning`, though its window is a modal. Outside
+/// gameplay `pause` is `None`.
+fn is_cursor_locked(pause: Option<Pause>, pointing: bool, modal_open: bool, turning: bool) -> bool {
     let looking = match pause {
-        Some(Pause::Off) => true,
+        Some(Pause::Off) => !pointing,
         #[cfg(feature = "dev")]
         Some(Pause::Photo) => true,
         _ => false,
@@ -206,32 +218,43 @@ mod tests {
 
     #[test]
     fn the_cursor_is_held_while_the_game_runs_with_nothing_over_it() {
-        assert!(is_cursor_locked(Some(Pause::Off), false, false));
+        assert!(is_cursor_locked(Some(Pause::Off), false, false, false));
     }
 
     #[test]
     fn a_modal_over_the_running_game_frees_the_cursor() {
-        assert!(!is_cursor_locked(Some(Pause::Off), true, false));
+        assert!(!is_cursor_locked(Some(Pause::Off), false, true, false));
     }
 
     #[test]
     fn the_paused_game_frees_the_cursor() {
-        assert!(!is_cursor_locked(Some(Pause::On), true, false));
+        assert!(!is_cursor_locked(Some(Pause::On), false, true, false));
     }
 
     #[test]
     fn the_cursor_is_free_outside_gameplay() {
-        assert!(!is_cursor_locked(None, false, false));
+        assert!(!is_cursor_locked(None, false, false, false));
     }
 
     #[cfg(feature = "dev")]
     #[test]
     fn the_cursor_is_held_in_photo_mode_for_its_free_camera() {
-        assert!(is_cursor_locked(Some(Pause::Photo), false, false));
+        assert!(is_cursor_locked(Some(Pause::Photo), false, false, false));
     }
 
     #[test]
     fn the_cursor_is_held_while_the_prop_editor_turns_its_camera() {
-        assert!(is_cursor_locked(Some(Pause::Off), true, true));
+        assert!(is_cursor_locked(Some(Pause::Off), false, true, true));
+    }
+
+    #[test]
+    fn a_fixed_view_leaves_the_cursor_on_screen_to_point_with() {
+        assert!(!is_cursor_locked(Some(Pause::Off), true, false, false));
+    }
+
+    #[cfg(feature = "dev")]
+    #[test]
+    fn photo_mode_holds_the_cursor_even_over_a_fixed_view() {
+        assert!(is_cursor_locked(Some(Pause::Photo), true, false, false));
     }
 }
