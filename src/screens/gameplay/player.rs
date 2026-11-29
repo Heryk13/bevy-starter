@@ -165,16 +165,18 @@ fn spawn_player(
     commands.spawn(body);
 }
 
-/// Walks the player where the body faces, by the four walk actions, which start on W, S, A
+/// Walks the player where the view faces, by the four walk actions, which start on W, S, A
 /// and D. Only the velocity across the ground is set, so letting go stops the body at once,
 /// and its height is left to gravity.
 pub(crate) fn walk_player(
     controls: Controls,
     body: Single<(&Transform, &mut LinearVelocity), With<Player>>,
+    camera: Single<&Transform, (With<PlayroomCamera>, Without<Player>)>,
     #[cfg(feature = "dev")] multiplier: Res<SpeedMultiplier>,
 ) {
     let (transform, mut velocity) = body.into_inner();
-    let walk = walk_velocity(walk_input(&controls), transform.rotation);
+    let facing = view_yaw(transform.rotation, camera.rotation);
+    let walk = walk_velocity(walk_input(&controls), facing);
     // speed's capsule (F8) steps it, a dev tool's, so a release build walks at 1×
     #[cfg(feature = "dev")]
     let walk = walk * multiplier.0;
@@ -226,7 +228,15 @@ pub(crate) fn walk_input(controls: &Controls) -> Vec2 {
     keys + controls.stick(Gamepad::left_stick)
 }
 
-/// Returns the velocity the keys ask for, on the ground and turned to where the body faces:
+/// Returns the turn across of where a view faces, a camera turned by `camera` on a body turned
+/// by `body`, its tilt left out so the walk stays on the ground. A camera that only tilts, as
+/// in first and third person, faces where the body does; one that undoes the body's turn faces
+/// the same way whatever the body does, so the walk keys follow the screen.
+fn view_yaw(body: Quat, camera: Quat) -> Quat {
+    Quat::from_rotation_y((body * camera).to_euler(EulerRot::YXZ).0)
+}
+
+/// Returns the velocity the keys ask for, on the ground and turned to where the view faces:
 /// `input` is right and forward, held to one long first so a diagonal is no faster than
 /// straight ahead while a stick pushed halfway walks at half the speed, and forward is -Z, as
 /// everywhere in Bevy.
@@ -278,6 +288,21 @@ mod tests {
         let rotation = Quat::from_rotation_y(std::f32::consts::FRAC_PI_2);
         let expected = Vec3::new(-PLAYER_WALK_SPEED_M_PER_S, 0.0, 0.0);
         assert!(walk_velocity(Vec2::new(0.0, 1.0), rotation).abs_diff_eq(expected, TOLERANCE));
+    }
+
+    #[test]
+    fn the_walk_follows_the_view_and_not_its_tilt() {
+        let body = Quat::from_rotation_y(std::f32::consts::FRAC_PI_2);
+        let tilted = Quat::from_rotation_x(-0.5);
+        assert!(view_yaw(body, tilted).abs_diff_eq(body, TOLERANCE));
+    }
+
+    #[test]
+    fn a_view_that_undoes_the_body_turn_keeps_the_walk_on_the_screen() {
+        let body = Quat::from_rotation_y(1.2);
+        let screen = Quat::from_rotation_y(0.4) * Quat::from_rotation_x(-0.8);
+        let facing = view_yaw(body, body.inverse() * screen);
+        assert!(facing.abs_diff_eq(Quat::from_rotation_y(0.4), TOLERANCE));
     }
 
     #[test]

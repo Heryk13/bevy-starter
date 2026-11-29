@@ -4,7 +4,7 @@ use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
 use super::look::{EYE_OFFSET_M, look_delta_px, turn_view};
-use super::{Player, capsule_body, walk_velocity};
+use super::{Player, capsule_body, view_yaw, walk_velocity};
 use crate::input::GuestPad;
 use crate::screens::gameplay::playroom::{PLAYROOM_CAMERA_ORDER, PlayroomCamera, PlayroomView};
 use crate::screens::{Pause, Screen};
@@ -144,14 +144,19 @@ fn drop_guests_without_pad(
     }
 }
 
-/// Walks each other player by its gamepad's left stick, as the first player walks.
+/// Walks each other player by its gamepad's left stick, as the first player walks: where its
+/// view faces.
 fn walk_guests(
     mut guests: Query<(&Guest, &Transform, &mut LinearVelocity)>,
+    cameras: Query<&Transform, (With<GuestCamera>, Without<Guest>)>,
     pads: Query<&Gamepad>,
 ) {
     for (guest, transform, mut velocity) in &mut guests {
+        let Ok(camera) = cameras.get(guest.camera) else {
+            continue;
+        };
         let stick = pads.get(guest.pad).map_or(Vec2::ZERO, Gamepad::left_stick);
-        let walk = walk_velocity(stick, transform.rotation);
+        let walk = walk_velocity(stick, view_yaw(transform.rotation, camera.rotation));
         velocity.x = walk.x;
         velocity.z = walk.z;
     }
