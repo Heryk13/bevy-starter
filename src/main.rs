@@ -45,6 +45,9 @@ fn main() {
             // line breaks come from separate rules, only word boundaries are lost. It reaches
             // `log` only through icu_provider's `logging` feature, set in Cargo.toml
             filter: format!("{DEFAULT_FILTER}icu_provider=error"),
+            // `just profile`: every system's span into a Chrome trace
+            #[cfg(feature = "profile")]
+            custom_layer: dev_tools::profile::chrome_layer,
             ..default()
         });
     // bevy/dev brings this render debug overlay, which needs the 3d renderer and panics on

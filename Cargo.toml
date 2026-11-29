@@ -49,6 +49,10 @@ unic-langid = "0.9.6"
 muxide = { version = "0.5.0", optional = true }
 openh264 = { version = "0.9.10", optional = true }
 opus-rs = { version = "0.1.42", optional = true }
+# the trace `just profile` writes, in a profiled build only: the chrome layer Bevy's own
+# `trace_chrome` uses, at its version, built in dev_tools/profile.rs instead, so the trace
+# leaves out what Perfetto never shows
+tracing-chrome = { version = "0.7.2", optional = true }
 
 # the recording's sound: Windows' process loopback hears the game's own process alone
 [target.'cfg(windows)'.dependencies]
@@ -66,6 +70,8 @@ dev = [
     "dep:opus-rs",
     "dep:wasapi",
 ]
+# `just profile`: bevy/trace makes a span for every system, dev_tools/profile.rs records them
+profile = ["dev", "bevy/trace", "dep:tracing-chrome"]
 
 [lints.rust]
 unsafe_code = "deny"
