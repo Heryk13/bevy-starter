@@ -193,10 +193,10 @@ The character tells the kind of boundary:
   its folder), and a game left without it has nothing else of it either: no code only it reads,
   no comment or doc that names it. Markers say where the rest is.
 - The markers are `multiplayer`, `camera: first-person`, `camera: third-person`,
-  `camera: switch` and `split screen`, read in every `.rs`, `.toml`, `.md` and `.ftl` file but
-  `docs/specs/`, each line matched trimmed. A comment is written the way its file writes one,
-  chosen by the extension: `//` in Rust, `#` in TOML and Fluent, `<!-- … -->` in Markdown
-  (where `# multiplayer` is a heading, never a marker). Three kinds, here in Rust:
+  `camera: isometric`, `camera: switch` and `split screen`, read in every `.rs`, `.toml`, `.md`
+  and `.ftl` file but `docs/specs/`, each line matched trimmed. A comment is written the way its
+  file writes one, chosen by the extension: `//` in Rust, `#` in TOML and Fluent, `<!-- … -->`
+  in Markdown (where `# multiplayer` is a heading, never a marker). Three kinds, here in Rust:
 
   ```rust
   mod split_screen; // split screen
@@ -246,6 +246,7 @@ The character tells the kind of boundary:
   | `multiplayer` | `multiplayer`, `Multiplayer`, `lightyear`, `others.rs`, `find-server`, `Find Server`, `is_shared_game`, `LockedProps` |
   | `camera: first-person` | `first_person`, `FirstPerson`, `first person` |
   | `camera: third-person` | `third_person`, `ThirdPerson`, `third person`, `third-person`, `CameraRays`, `CAMERA_RAYS`, `swap-shoulder` |
+  | `camera: isometric` | `isometric`, `Isometric`, `action-aim` |
   | `camera: switch` | `camera_switch`, `CameraView`, `CAMERA_VIEWS`, `switch-camera` |
   | `split screen` | `split_screen`, `split screen`, `GuestPad` |
 
