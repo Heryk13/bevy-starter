@@ -10,6 +10,10 @@ mod file_explorer;
 mod fps;
 mod keys_panel;
 mod photo_mode;
+// read by main.rs, which hands its layer to the log plugin; no key of its own, `just profile`
+// turns it on
+#[cfg(feature = "profile")]
+pub(crate) mod profile;
 // read by each genre, which shows the props, moves the camera and stops the player
 pub(crate) mod prop_editor;
 mod recording;

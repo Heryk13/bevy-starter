@@ -17,7 +17,7 @@ run:
 [unix]
 profile:
     mkdir -p profiles
-    file="profiles/trace-$(date +%Y-%m-%d-%H%M%S).json"; TRACE_CHROME="$file" cargo run --features bevy/trace_chrome && echo "profile written to $file: open https://ui.perfetto.dev and drag it in"
+    file="profiles/trace-$(date +%Y-%m-%d-%H%M%S).json"; TRACE_CHROME="$file" cargo run --features profile && echo "profile written to $file: open https://ui.perfetto.dev and drag it in"
 
 # run the game recording how long every system takes, into a dated file in profiles/ written
 # when the game closes. To read it, open https://ui.perfetto.dev in a browser and drag the
@@ -26,7 +26,7 @@ profile:
 [windows]
 profile:
     New-Item -ItemType Directory -Force profiles | Out-Null
-    $file = "profiles/trace-$(Get-Date -Format yyyy-MM-dd-HHmmss).json"; $env:TRACE_CHROME = $file; cargo run --features bevy/trace_chrome; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; "profile written to ${file}: open https://ui.perfetto.dev and drag it in"
+    $file = "profiles/trace-$(Get-Date -Format yyyy-MM-dd-HHmmss).json"; $env:TRACE_CHROME = $file; cargo run --features profile; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; "profile written to ${file}: open https://ui.perfetto.dev and drag it in"
 
 # apply clippy fixes and format the code
 fix:

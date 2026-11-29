@@ -139,9 +139,10 @@ systems with each other, and keep runs short, since the file grows fast.
 
 ## Cargo features
 
-| Feature | Default | Description                                                                          |
-| ------- | ------- | ------------------------------------------------------------------------------------ |
-| `dev`   | yes     | Dynamic linking, the dev tools, asset hot reloading and a console window on Windows |
+| Feature   | Default | Description                                                                          |
+| --------- | ------- | ------------------------------------------------------------------------------------ |
+| `dev`     | yes     | Dynamic linking, the dev tools, asset hot reloading and a console window on Windows |
+| `profile` | no      | `dev`, and every system's span recorded into a Chrome trace, for `just profile`     |
 
 Release builds must disable it with `--no-default-features`, which `just release` already does.
 A binary built with `dev` depends on the Bevy dynamic library and won't run on other machines.
