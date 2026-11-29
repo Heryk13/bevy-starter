@@ -191,8 +191,8 @@ fn cursor_aim(
     hung: &Transform,
 ) -> Option<Vec3> {
     let cursor = window.cursor_position()?;
-    // from the view's own corner: in a split screen the first player's view is part of the
-    // window only
+    // from the view's own corner: with the window shared between players, the view is part
+    // of it only
     let corner = camera
         .logical_viewport_rect()
         .map_or(Vec2::ZERO, |rect| rect.min);

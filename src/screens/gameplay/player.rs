@@ -231,9 +231,9 @@ pub(crate) fn walk_input(controls: &Controls) -> Vec2 {
 }
 
 /// Returns the turn across of where a view faces, a camera turned by `camera` on a body turned
-/// by `body`, its tilt left out so the walk stays on the ground. A camera that only tilts, as
-/// in first and third person, faces where the body does; one that undoes the body's turn faces
-/// the same way whatever the body does, so the walk keys follow the screen.
+/// by `body`, its tilt left out so the walk stays on the ground. A camera that only tilts faces
+/// where the body does; one that undoes the body's turn faces the same way whatever the body
+/// does, so the walk keys follow the screen.
 fn view_yaw(body: Quat, camera: Quat) -> Quat {
     Quat::from_rotation_y((body * camera).to_euler(EulerRot::YXZ).0)
 }
