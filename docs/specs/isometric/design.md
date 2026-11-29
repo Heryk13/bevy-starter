@@ -82,3 +82,6 @@ person, the save keeps it, and a second player on the split screen sees the game
   list of names.
 - **The markers were tried**: a copy with `isometric.rs` and its marked lines gone, and one with
   only `isometric.rs` among the cameras, each pass clippy and the tests.
+- **The CLI's part came along** (the user's call, after the build): `create-bevy-starter` 0.6.0
+  offers Isometric among the cameras, with `ISOMETRIC` (`camera: isometric`, its file and its
+  words) among the options it removes, and `just check-combos` makes every set of cameras.
