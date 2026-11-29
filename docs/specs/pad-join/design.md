@@ -1,6 +1,6 @@
 # Joining the split screen from a gamepad
 
-**Status:** building, 2026-11-29: step 1 of 3 done.
+**Status:** building, 2026-11-29: steps 1 and 2 of 3 done.
 
 ## What it does
 
@@ -88,7 +88,8 @@ One commit per step. Each step leaves the game playable.
 
 - **Step 1 renamed `JOIN_PAD_BUTTON`, not step 2.** Once Select stopped joining, the name was
   already wrong. It became `LEAVE_PAD_BUTTON`, beside a new `ASK_PAD_BUTTON` (X), and
-  `take_or_give_back_pads` became `drop_leaving_guests`, beside `drop_guests_without_pad`.
+  `take_or_give_back_pads` became `drop_leaving_guests`, beside `drop_guests_without_pad`, and
+  `give_back_pads` in step 2, once it gives back the first player's gamepad too.
 - **The question is asked in `PreUpdate`, after `InputSystems`, not in `Update`.** X is read
   twice: to ask, and by `press_focused_by_pad` to answer. A sync point in `Update` applies the
   commands of every system that ran before it, so an answer that closed the question could
@@ -100,3 +101,9 @@ One commit per step. Each step leaves the game playable.
 - **The dialog parts in `ui.rs` keep their `// multiplayer` marker and gain a without line**
   marked `// split screen`: a game without multiplayer gets them back for the split screen, and
   a game without either loses both lines.
+- **A gamepad plugged back in loses its old `GuestPad`.** Bevy keeps a gamepad's entity when it
+  is unplugged and only takes `Gamepad` off it, so the marker of the guest it played stayed
+  behind: `unclaim_new_pad` takes it off as it marks the pad unclaimed.
+- **Known corner: an unclaimed pad's left stick does not move the focus in the question,** since
+  `ui/navigation.rs` reads the sticks through `Controls`; its d-pad does, and the focus starts on
+  the first answer.

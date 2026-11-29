@@ -47,6 +47,7 @@ notice-open-to-lan = Seu jogo está aberto para LAN. Amigos na sua rede podem en
 
 # split screen: begin
 split-screen-question = Quem vai jogar com este controle?
+split-screen-take-first-player = Controlar Jogador 1
 split-screen-add-player = Adicionar Jogador 2
 split-screen-cancel = Cancelar
 # split screen: end

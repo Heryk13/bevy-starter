@@ -48,6 +48,7 @@ notice-open-to-lan = Your game is open to LAN. Friends on your network can join 
 
 # split screen: begin
 split-screen-question = Who will play with this gamepad?
+split-screen-take-first-player = Control Player 1
 split-screen-add-player = Add Player 2
 split-screen-cancel = Cancel
 # split screen: end

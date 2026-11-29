@@ -74,8 +74,9 @@ pub(crate) struct Controls<'w, 's> {
     focus: Option<Res<'w, InputFocus>>,
     text_fields: Query<'w, 's, (), With<EditableText>>,
     // split screen: begin
-    // the first player's: a gamepad another local player took is that player's alone
-    gamepads: Query<'w, 's, &'static Gamepad, Without<GuestPad>>,
+    // the first player's: a gamepad another local player took is that player's alone, and one
+    // that has not chosen yet plays nobody
+    gamepads: Query<'w, 's, &'static Gamepad, (Without<GuestPad>, Without<UnclaimedPad>)>,
     // split screen: end
     // without split screen: gamepads: Query<'w, 's, &'static Gamepad>,
 }
@@ -163,6 +164,12 @@ pub(crate) fn register_pad(app: &mut App, action: ActionName, button: GamepadBut
 /// sticks `Controls` reads, the first player's, do not hear it. Whatever gave it out reads it.
 #[derive(Component)]
 pub(crate) struct GuestPad;
+
+/// Marks a gamepad that plays nobody yet, as in a split screen's gameplay until it chooses
+/// what it plays: `Controls` does not hear it, so it cannot pause the first player's game.
+/// Outside gameplay no gamepad has it, and every one plays the first player.
+#[derive(Component)]
+pub(crate) struct UnclaimedPad;
 // split screen: end
 
 // ==== Resources ==============================================================
@@ -463,6 +470,24 @@ mod tests {
         world.resource_mut::<Bindings>().listen(BACK);
         assert!(!world.run_system_once(forward_is_pressed).unwrap());
     }
+
+    // split screen: begin
+    #[test]
+    fn a_gamepad_that_has_not_chosen_does_nothing_for_the_first_player() {
+        let mut world = World::new();
+        let mut bindings = bindings();
+        bindings.pads.push((FORWARD, GamepadButton::DPadUp));
+        world.insert_resource(bindings);
+        world.init_resource::<ButtonInput<KeyCode>>();
+        world.init_resource::<ButtonInput<MouseButton>>();
+        let mut pad = Gamepad::default();
+        pad.digital_mut().press(GamepadButton::DPadUp);
+        world.spawn((pad, UnclaimedPad));
+        let forward_is_pressed = |controls: Controls| controls.pressed(FORWARD);
+
+        assert!(!world.run_system_once(forward_is_pressed).unwrap());
+    }
+    // split screen: end
 
     #[test]
     fn only_esc_is_heard_while_a_text_field_has_the_keyboard() {

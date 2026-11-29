@@ -48,6 +48,7 @@ notice-open-to-lan = ゲームをLANに公開しました。同じネットワ�
 
 # split screen: begin
 split-screen-question = このコントローラーで誰が遊びますか？
+split-screen-take-first-player = プレイヤー1を操作
 split-screen-add-player = プレイヤー2を追加
 split-screen-cancel = キャンセル
 # split screen: end
